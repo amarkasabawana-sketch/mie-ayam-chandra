@@ -80,8 +80,26 @@
       .tbtn.warn { border-color: #ffd94d; }
       #dpad { position: absolute; left: 8px; bottom: 108px; display: none; grid-template-columns: 52px 52px 52px; grid-template-rows: 52px 52px 52px; gap: 4px; }
       #dpad .tbtn { min-width: 52px; min-height: 52px; padding: 0; font-size: 19px; }
-      @media (pointer: coarse) { #dpad { display: grid; } }
+      @media (pointer: coarse) { #dpad { display: none; } #joy { display: block; } }
       #helpBtn { position: absolute; top: 74px; right: 8px; pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; font-size: 19px; font-weight: 900; border: 1px solid rgba(140,170,255,.35); background: rgba(8,10,20,.85); color: #bfe0ff; }
+
+      /* ---------- layar loading awal ---------- */
+      #loadScr { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: #07080f; padding: 16px; transition: opacity .45s; }
+      #loadScr.done { opacity: 0; pointer-events: none; }
+      .loadPanel { width: min(430px, 92vw); text-align: center; }
+      .loadTitle { font-size: 26px; font-weight: 900; color: #ffd94d; }
+      .loadTitle span { color: #ff5a4d; }
+      .loadSub { color: #9fb4d8; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin-top: 4px; }
+      .loadBarWrap { height: 14px; background: #1a2138; border: 1px solid #2b3654; border-radius: 7px; overflow: hidden; margin: 20px 0 10px; }
+      #loadFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff9f43, #ffd94d); transition: width .18s; }
+      #loadTxt { color: #eef1f6; font-size: 14.5px; font-weight: 700; min-height: 20px; }
+      .loadNote { color: #8fa2c4; font-size: 12.5px; line-height: 1.5; margin-top: 12px; }
+
+      /* ---------- joystick sentuh (HP) ---------- */
+      #joy { position: absolute; left: 16px; bottom: 122px; width: 118px; height: 118px; display: none; pointer-events: auto; touch-action: none; z-index: 6; }
+      #joyBase { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(140,170,255,.35); background: rgba(8,10,20,.45); }
+      #joyKnob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%; background: rgba(70,90,140,.85); border: 2px solid rgba(200,220,255,.5); transform: translate(-50%,-50%); }
+      #saveInfo { margin-top: 10px; font-size: 13px; color: #9fd8bb; background: rgba(20,50,35,.35); border: 1px solid #2b5443; border-radius: 7px; padding: 8px 12px; line-height: 1.45; }
 
       /* ---------- overlays ---------- */
       .overlay { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(3,4,10,.72); padding: 14px; }
@@ -160,6 +178,33 @@
   </head>
   <body>
     <div id="game"></div>
+    <div id="loadScr">
+      <div class="loadPanel">
+        <div class="loadTitle">Mie Ayam Chandra <span>(Horor)</span></div>
+        <div class="loadSub">Alun-Alun Jember • 19:00 — 03:00</div>
+        <div class="loadBarWrap"><div id="loadFill"></div></div>
+        <div id="loadTxt">Menyiapkan gerobak…</div>
+        <div class="loadNote">Game sedang dimuat — sebentar lagi kamu bisa jualan. Lagu dangdut radio warung kopi sengaja dimuat belakangan (baru saat radio dinyalakan) supaya halaman ini cepat terbuka.</div>
+      </div>
+    </div>
+    <script>
+    (function(){
+      var p = 0, fill = document.getElementById("loadFill"), txt = document.getElementById("loadTxt");
+      var stages = [[12, "Menyiapkan gerobak…"], [30, "Membangun Alun-Alun Jember…"], [50, "Menyiapkan Pasar Tanjung & peta Jember…"], [68, "Menyalakan lampion & lampu jalan…"], [84, "Menunggu pelanggan pertama…"]];
+      var tick = setInterval(function(){
+        p = Math.min(88, p + 1.5 + Math.random() * 2.5);
+        if (fill) fill.style.width = p + "%";
+        for (var i = 0; i < stages.length; i++) if (p >= stages[i][0] && txt) txt.textContent = stages[i][1];
+      }, 110);
+      window.__loadDone = function(){
+        clearInterval(tick);
+        if (fill) fill.style.width = "100%";
+        if (txt) txt.textContent = "Siap! Selamat datang di Alun-Alun Jember.";
+        setTimeout(function(){ var s = document.getElementById("loadScr"); if (s){ s.classList.add("done"); setTimeout(function(){ s.style.display = "none"; }, 500); } }, 300);
+      };
+      setTimeout(function(){ if (window.__loadDone) window.__loadDone(); }, 25000);
+    })();
+    </script>
     <div id="vignette"></div>
     <div id="hurt"></div>
     <div id="bubbles"></div>
@@ -172,12 +217,17 @@
         <div class="stat plate"><div class="lab">Kewarasan</div><div class="barwrap"><div class="barfill" id="sanityFill"></div></div><div class="val" id="sanityVal" style="font-size:14px">100</div></div>
         <div class="stat plate"><div class="lab">Baterai Senter</div><div class="barwrap"><div class="barfill" id="batteryFill"></div></div><div class="val" id="batteryVal" style="font-size:14px">100%</div></div>
         <div class="stat plate" id="targetStat"><div class="lab" id="targetLab">Target Malam Ini</div><div class="barwrap"><div class="barfill" id="targetFill"></div></div><div class="val" id="targetVal" style="font-size:14px">Rp0 / Rp150.000</div></div>
-        <div class="stat plate" style="pointer-events:auto;min-width:170px"><div class="lab">Suara</div>
+        <div class="stat plate" style="pointer-events:auto;min-width:196px"><div class="lab">Suara</div>
           <div style="display:flex;gap:6px;align-items:center;margin-top:3px">
             <button id="btnMute" style="border:1px solid #2b3654;background:#1a2138;color:#eef1f6;border-radius:5px;font-weight:800;padding:4px 10px">MATIKAN</button>
             <input id="volSlider" type="range" min="0" max="100" value="80" style="width:74px;min-height:2rem" />
             <button id="btnCredits" style="border:1px solid #2b3654;background:#1a2138;color:#9fb4d8;border-radius:5px;font-weight:700;padding:4px 9px">Kredit</button>
             <button id="btnMap" style="border:1px solid #2b3654;background:#1a2138;color:#9fb4d8;border-radius:5px;font-weight:700;padding:4px 9px">Peta</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
+            <span style="font-size:10px;letter-spacing:.12em;color:#9fb4d8">TERANG</span>
+            <input class="brightSlider" type="range" min="70" max="160" value="115" style="flex:1;min-height:2rem" />
+            <span id="brightVal" style="font-size:11px;color:#bfe0ff;font-variant-numeric:tabular-nums">115%</span>
           </div>
         </div>
       </div>
@@ -200,6 +250,7 @@
         <button class="tbtn" data-dir="l">◀</button><span></span><button class="tbtn" data-dir="r">▶</button>
         <span></span><button class="tbtn" data-dir="b">▼</button><span></span>
       </div>
+      <div id="joy"><div id="joyBase"></div><div id="joyKnob"></div></div>
       <div id="touch">
         <div class="trow">
           <button class="tbtn warn" id="btnFlash">SENTER</button>
@@ -221,8 +272,12 @@
         <div class="warnbox">
           <p><b>Tidak semua pelanggan itu manusia.</b> Pocong (melompat), Kuntilanak (melayang, kepala miring), Genderuwo (raksasa berbulu, mata merah — kehadirannya membuat lampu berkedip), dan Sundel Bolong (punggungnya bolong) ikut antre dan pesan menu aneh berwarna merah. <b>JANGAN sajikan ke mereka</b> — usir dengan sorot senter (<kbd>F</kbd>) sampai kabur. Setiap hantu punya <b>suara kedatangan yang berbeda</b> — dengarkan baik-baik. Dan hati-hati <b>Tuyul</b>: bocah botak pucat yang tidak ikut antre, tapi menyelinap ke gerobak dan <b>mencuri uangmu</b> — usir dengan mendekatinya atau menyorotnya.</p>
         </div>
-        <p class="pcctrl" style="font-size:13.5px;color:#8fa2c4">Kontrol PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> jalan • tahan mouse + geser untuk memutar kamera • <kbd>Shift</kbd> lari • <kbd>H</kbd> bantuan. Di HP tersedia tombol layar. Musik opening: “Piano Horror” (Mixkit, lisensi gratis).</p>
+        <p class="pcctrl" style="font-size:13.5px;color:#8fa2c4">Kontrol PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> jalan • tahan mouse + geser untuk memutar kamera • <kbd>Shift</kbd> lari • <kbd>H</kbd> bantuan. Di HP tersedia joystick + tombol layar. Progres tersimpan OTOMATIS — ada tombol LANJUTKAN &amp; hapus save. Musik opening: “Piano Horror” (Mixkit, lisensi gratis).</p>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><span style="font-size:11px;letter-spacing:.12em;color:#9fb4d8">KECERAHAN</span><input class="brightSlider" type="range" min="70" max="160" value="115" style="flex:1;min-height:2rem"><span style="font-size:11px;color:#bfe0ff">untuk siang &amp; malam</span></div>
         <button class="bigbtn" id="btnStart">MULAI JUALAN — MALAM 1</button>
+        <button class="bigbtn" id="btnContinue" style="display:none;background:#57e6a9;color:#0c2417">LANJUTKAN — <span id="contInfo"></span></button>
+        <div id="saveInfo" style="display:none"></div>
+        <button class="ghostbtn" id="btnWipeSave" style="display:none">Hapus Save (mulai dari nol)</button>
         <button class="ghostbtn" id="btnCredits2">Kredit Suara &amp; Musik</button>
       </div>
     </div>
@@ -239,6 +294,9 @@
           <tr><td><kbd>F</kbd></td><td>Senter nyala/mati — sorot hantu untuk mengusirnya; siang hari untuk mengecek pembeli/penumpang mencurigakan</td></tr>
           <tr><td><kbd>H</kbd></td><td>Panel bantuan ini</td></tr>
           <tr><td><kbd>P</kbd></td><td>Peta Kabupaten Jember (siang)</td></tr>
+          <tr><td>Joystick (HP)</td><td>Joystick kiri bawah untuk berjalan / gas &amp; belok kendaraan; tombol kanan: SENTER, LARI, dan MASAK / NAIK kendaraan &amp; interaksi</td></tr>
+          <tr><td>Slider TERANG</td><td>Atur kecerahan siang &amp; malam di HUD atau layar judul — pilihanmu tersimpan otomatis</td></tr>
+          <tr><td>Simpan progres</td><td>Otomatis tersimpan di perangkat ini — tombol LANJUTKAN di layar judul meneruskan permainan terakhir; tombol Hapus Save mengulang dari nol</td></tr>
           <tr><td colspan="2" style="color:#ffd94d;font-weight:800">— SIANG HARI —</td></tr>
           <tr><td><kbd>E</kbd></td><td>Interaksi: naik/turun motor &amp; mobil, beli di lapak, ambil jaket Gojek, layani pembeli, beli tiket, naik kereta/bus</td></tr>
           <tr><td><kbd>W</kbd><kbd>S</kbd></td><td>Gas / rem &amp; mundur saat mengendarai kendaraan</td></tr>
@@ -278,6 +336,7 @@
           <tr><td>Masak &amp; saji</td><td>“Kettle Boiling” • “Pots Clank Hard” • “Cooking Bell Ding” • “Bowl Placed on Table”</td></tr>
           <tr><td>Suara warung</td><td>“Dish Placed in a Wood Table” • “Plate over a Plate” • “Bowl Clang Noise and Wobble” • “Placing Cutlery on a Plate” • “Frying Eggs on Hot Pan” • “Gas Stove Single Ignite” • “Hungry Man Eating” • “Soft Slurp” • “Eating Crunchy Food” • “Glasses Clinking” • “Pouring Water in a Glass” • “Restaurant Crowd Talking Ambience”</td></tr>
           <tr><td>Uang &amp; UI</td><td>“Clinking Coins” • “Game Success Alert” • “Horror Swish” • “Select Click” • “On or Off Light Switch Tap”</td></tr>
+          <tr><td>Suara motor: Mixkit (Mixkit Free License)</td><td>“Motorcycle starts the ride” (bunyi starter saat naik motor) • “Motocross motorcycle engine” (suara mesin — loop selama berkendara, mengikuti kecepatan)</td></tr>
           <tr><td>Lagu dangdut radio warung kopi</td><td>Pixabay Music (Pixabay Content License): “Dangdut Koplo Music Instrumental” • “Menari Sepanjang Malam Bersamamu” • “Goyang Cintaku Berapi” • “Joget Berdua Di Bawah Rembulan” • “Warung Cinta di Pinggir Jalan” • “Wahai Cinta (Dangdut Modern)” • “Aku Rindu Kamu (Dangdut Klasik)” • “Cinta Kandas di Balikpapan”</td></tr>
         </table>
         <p style="font-size:13px;color:#8fa2c4">Mesin 3D: Three.js (MIT). Karakter, gerobak, dan pasar malam dibuat mengikuti gambar referensi yang dikirim Chandra.</p>
@@ -356,7 +415,8 @@
       sanity: 100, battery: 100, flashOn: false,
       nightT: 0, spawnT: 2.5, selMenu: 0, tray: [],
       cooking: null, scareT: 0, faintT: 0, shake: 0,
-      endless: false, started: false
+      endless: false, started: false, bright: 1.15, rain: false,
+      sideT: 40, sideQuest: null, sideDone: false, lostItem: null
     };
     function targetTonight(){ return G.night <= 3 ? TARGETS[G.night-1] : 400000 + (G.night-3)*150000; }
     function rp(n){ return "Rp" + Math.round(n).toLocaleString("id-ID"); }
@@ -419,10 +479,10 @@
     if ("outputColorSpace" in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
     else if ("outputEncoding" in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.42;
+    renderer.toneMappingExposure = 1.63;
     container.appendChild(renderer.domElement);
 
-    var hemi = new THREE.HemisphereLight(0x8fa8d8, 0x241a12, 0.9);
+    var hemi = new THREE.HemisphereLight(0x9db4e2, 0x2e2118, 1.3);
     scene.add(hemi);
     var moon = new THREE.DirectionalLight(0xaac4ff, 1.05);
     moon.position.set(-28, 42, -20); moon.castShadow = true;
@@ -430,7 +490,7 @@
     moon.shadow.camera.left=-42; moon.shadow.camera.right=42; moon.shadow.camera.top=42; moon.shadow.camera.bottom=-42;
     moon.shadow.camera.far = 130; moon.shadow.bias = -0.0006;
     scene.add(moon);
-    var amb = new THREE.AmbientLight(0x3a4a6a, 0.55);
+    var amb = new THREE.AmbientLight(0x46587a, 0.85);
     scene.add(amb);
     camera.far = 1600; camera.updateProjectionMatrix();
 
@@ -789,8 +849,8 @@
         g.font = "700 44px Arial"; g.fillStyle = "#ffd94d";
         g.fillText("• ALUN-ALUN JEMBER • BUKA SAMPAI JAM 03.00 •", 512, 190);
       });
-      var b = new THREE.Mesh(new THREE.PlaneGeometry(17,4.2), new THREE.MeshStandardMaterial({ map: tex, roughness:.9, side: THREE.DoubleSide }));
-      b.position.set(0, 3.1, -10.5); b.castShadow = true; scene.add(b);
+      var b = signPlane(17, 4.2, tex, { roughness: .9 });
+      b.position.set(0, 3.1, -10.5); scene.add(b);
       var poleM = mat(0x4a3a26, 0.9);
       [-8.6, 8.6].forEach(function(x){ var p = box(0.18, 5.4, 0.18, poleM, x, 2.7, -10.5); scene.add(p); });
     })();
@@ -806,8 +866,8 @@
       grp.position.set(x, 0, z); scene.add(grp); return grp;
     }
     streetLamp(7.5, 6.5); streetLamp(-8.5, 7.5); streetLamp(16, -4); streetLamp(-16, -5);
-    var lampLight = new THREE.PointLight(0xffc98a, 0.9, 20, 1.6); lampLight.position.set(7.5, 3.6, 6.5); scene.add(lampLight);
-    flickerLights.push({ light: lampLight, base: 0.9, mats: lampHeads });
+    var lampLight = new THREE.PointLight(0xffc98a, 1.55, 26, 1.6); lampLight.position.set(7.5, 3.6, 6.5); scene.add(lampLight);
+    flickerLights.push({ light: lampLight, base: 1.55, mats: lampHeads });
     // tali lampu gantung melintang di atas jalan
     function stringLights(z, y0){
       var bulbM = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffb84d, emissiveIntensity: 2.2, roughness: .3 });
@@ -951,16 +1011,16 @@
       for (var e2=0;e2<4;e2++){ var egg = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), mat(0xe8dcc2, .5));
         egg.position.set(0.36 + (e2%2)*0.12, 1.3, 0.36 + Math.floor(e2/2)*0.12); cart.add(egg); }
       // lampion kertas kuning menggantung (gambar 3)
-      var lanternM = new THREE.MeshStandardMaterial({ color: 0xffc46b, emissive: 0xff9d2e, emissiveIntensity: 1.5, roughness: .6 });
+      var lanternM = new THREE.MeshStandardMaterial({ color: 0xffc46b, emissive: 0xff9d2e, emissiveIntensity: 1.9, roughness: .6 });
       [[-1.35, 0.72],[1.35, 0.72]].forEach(function(p){
         var l = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), lanternM);
         l.scale.y = 1.2; l.position.set(p[0], 2.42, p[1]); cart.add(l);
         cart.add(box(0.03, 0.3, 0.03, mat(0x1a1a1a, 1), p[0], 2.72, p[1]));
         cart.add(box(0.07, 0.09, 0.07, mat(0xb02020, .7), p[0], 2.14, p[1]));
       });
-      var cartLight = new THREE.PointLight(0xffb45e, 1.85, 16, 1.7);
+      var cartLight = new THREE.PointLight(0xffb45e, 2.55, 20, 1.7);
       cartLight.position.set(0, 2.3, 1.1); cart.add(cartLight);
-      flickerLights.push({ light: cartLight, base: 1.85, mats: [lanternM] });
+      flickerLights.push({ light: cartLight, base: 2.55, mats: [lanternM] });
       // bangku + meja kecil pelanggan di samping
       [[2.6, 1.8],[3.3, 2.6],[-2.7, 2.2]].forEach(function(p){
         cart.add(box(0.42, 0.07, 0.42, woodMat, p[0], 0.46, p[1]));
@@ -1304,6 +1364,7 @@
         ent.orderText = MENUS[ent.orderIdx].name;
         ent.mesh = makePerson(randomCustomerCfg());
         ent.maxPatience = 42; ent.speed = 2.2 + Math.random()*0.7;
+        if (Math.random() < 0.2){ ent.special = true; ent.orderText = "★ SPESIAL: " + MENUS[ent.orderIdx].name + " porsi ekstra"; ent.maxPatience = 58; }
       }
       ent.patience = ent.maxPatience;
       ent.mesh.position.copy(sp);
@@ -1427,13 +1488,26 @@
         sfx("bad"); return;
       }
       G.tray.splice(idx, 1); updateTray();
-      var tip = (ent.patience / ent.maxPatience) > 0.55 ? 2000 : 0;
+      var tip = (ent.patience / ent.maxPatience) > 0.55 ? (G.rain ? 5000 : 2000) : 0;
       var pay = Math.round((MENUS[ent.orderIdx].price + tip) * (G.priceBuff || 1));
+      if (ent.special) pay = Math.round(pay * 1.6);
+      if (ent.quest){
+        ent.servedCount = (ent.servedCount || 0) + 1;
+        if (ent.servedCount < ent.servings){
+          G.tonight += pay;
+          sfx("cash");
+          if (ent.bubble) ent.bubble.querySelector(".ord").textContent = "PESANAN KHUSUS: " + ent.servedCount + "/" + ent.servings + " — " + MENUS[ent.orderIdx].name + " (ronda)";
+          ent.patience = ent.maxPatience;
+          toast("Terkirim " + ent.servedCount + " dari " + ent.servings + " mangkuk pesanan khusus Pak RT — masak satu lagi!", "good", 2400);
+          return;
+        }
+        pay += 30000; G.sideDone = true; G.sideQuest = null;
+      }
       G.tonight += pay;
       G.sanity = Math.min(100, G.sanity + 3);
       sfx("cash");
       SND.play(PIRING_SFX[Math.floor(Math.random()*PIRING_SFX.length)], .8);
-      toast(ent.name + " membayar " + rp(pay) + (tip ? " (termasuk tip " + rp(tip) + ")" : ""), "good", 2100);
+      toast(ent.name + " membayar " + rp(pay) + (ent.quest ? " — PESANAN KHUSUS SELESAI (termasuk bonus ronda " + rp(30000) + ")!" : (ent.special ? " — pesanan SPESIAL, bayaran ekstra!" : (tip ? " (termasuk tip " + rp(tip) + ")" : ""))), "good", 2600);
       if (ent.bubble){ ent.bubble.remove(); ent.bubble = null; }
       var free = EAT_SPOTS.filter(function(s){ return !s.used; });
       if (free.length){
@@ -1446,6 +1520,12 @@
       if (G.state !== "playing" || G.cooking || G.scareT > 0) return;
       var f = frontEnt();
       if (f && distToPlayer(f.mesh.position) < 2.5){ serveFront(f); return; }
+      if (G.lostItem && distToPlayer(G.lostItem.position) < 2.4){
+        clearLostItem(); G.sideQuest = null; G.sideDone = true;
+        G.tonight += 25000; sfx("cash"); SND.play("success", .6);
+        toast("Dompet ketemu! Pemiliknya memberimu uang terima kasih " + rp(25000) + ".", "good", 3200);
+        return;
+      }
       if (tuyul && tuyul.state !== "flee" && distToPlayer(tuyul.mesh.position) < 2.2){
         tuyul.state = "flee"; SND.play("tuyul-giggle", .7, 1.25);
         toast("Tuyul kabur ketakutan!", "good", 1600); return;
@@ -1473,6 +1553,7 @@
     playerState.faceAngle = 0;
     addEventListener("keydown", function(e){
       SND.unlock();
+      if (rainAC && rainAC.state === "suspended") rainAC.resume();
       if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code) >= 0) e.preventDefault();
       keys[e.code] = true;
       if (e.repeat) return;
@@ -1485,20 +1566,45 @@
       else if (e.code === "KeyM") toggleMute();
     });
     addEventListener("keyup", function(e){ keys[e.code] = false; });
-    var dragging = false;
-    renderer.domElement.addEventListener("pointerdown", function(e){ SND.unlock(); dragging = true; renderer.domElement.setPointerCapture(e.pointerId); });
+    var dragging = false, lastPX = null, lastPY = null;
+    renderer.domElement.addEventListener("pointerdown", function(e){ SND.unlock(); dragging = true; lastPX = e.clientX; lastPY = e.clientY; renderer.domElement.setPointerCapture(e.pointerId); });
     renderer.domElement.addEventListener("pointermove", function(e){
       if (!dragging) return;
-      camYaw -= e.movementX * 0.0052;
-      camPitch = Math.max(0.12, Math.min(1.15, camPitch + e.movementY * 0.004));
+      if (lastPX == null){ lastPX = e.clientX; lastPY = e.clientY; return; }
+      var mx = e.clientX - lastPX, my = e.clientY - lastPY;
+      lastPX = e.clientX; lastPY = e.clientY;
+      camYaw -= mx * 0.0052;
+      camPitch = Math.max(0.12, Math.min(1.15, camPitch + my * 0.004));
     });
-    renderer.domElement.addEventListener("pointerup", function(){ dragging = false; });
+    renderer.domElement.addEventListener("pointerup", function(){ dragging = false; lastPX = null; lastPY = null; });
+    renderer.domElement.addEventListener("pointercancel", function(){ dragging = false; lastPX = null; lastPY = null; });
     renderer.domElement.addEventListener("wheel", function(e){ camDist = Math.max(5, Math.min(11.5, camDist + e.deltaY * 0.01)); }, { passive: true });
     document.querySelectorAll("#dpad .tbtn").forEach(function(b){
       var dir = b.dataset.dir;
       b.addEventListener("pointerdown", function(e){ e.preventDefault(); SND.unlock(); dpad[dir] = true; b.classList.add("held"); });
       ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ b.addEventListener(ev, function(){ dpad[dir] = false; b.classList.remove("held"); }); });
     });
+    /* joystick sentuh (HP): mengisi dpad virtual + vektor analog untuk kecepatan */
+    var joyVec = { x: 0, y: 0, mag: 0, on: false };
+    (function(){
+      var joy = document.getElementById("joy"), knob = document.getElementById("joyKnob");
+      if (!joy || !knob) return;
+      var pid = null;
+      function setKnob(dx, dy){ knob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))"; }
+      function handle(e){
+        var r = joy.getBoundingClientRect();
+        var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        var d = Math.hypot(dx, dy), max = r.width / 2 - 8;
+        if (d > max){ dx *= max / d; dy *= max / d; d = max; }
+        setKnob(dx, dy);
+        joyVec.x = dx / max; joyVec.y = dy / max; joyVec.mag = Math.min(1, d / max); joyVec.on = joyVec.mag > 0.18;
+        dpad.f = joyVec.y < -0.45; dpad.b = joyVec.y > 0.45; dpad.l = joyVec.x < -0.45; dpad.r = joyVec.x > 0.45;
+      }
+      function reset(){ pid = null; joyVec.x = 0; joyVec.y = 0; joyVec.mag = 0; joyVec.on = false; dpad.f = dpad.b = dpad.l = dpad.r = false; setKnob(0, 0); }
+      joy.addEventListener("pointerdown", function(e){ e.preventDefault(); SND.unlock(); pid = e.pointerId; try { joy.setPointerCapture(pid); } catch(err){} handle(e); });
+      joy.addEventListener("pointermove", function(e){ if (pid === e.pointerId) handle(e); });
+      ["pointerup","pointercancel"].forEach(function(ev){ joy.addEventListener(ev, function(e){ if (pid === e.pointerId) reset(); }); });
+    })();
     document.getElementById("btnAct").addEventListener("click", function(){ SND.unlock(); tryInteract(); });
     document.getElementById("btnFlash").addEventListener("click", function(){ SND.unlock(); toggleFlash(); });
     document.getElementById("btnRun").addEventListener("click", function(){ sprintLatch = !sprintLatch; this.classList.toggle("held", sprintLatch); });
@@ -1522,11 +1628,14 @@
     function toggleMute(){
       SND.muted = !SND.muted;
       document.getElementById("btnMute").textContent = SND.muted ? "NYALAKAN" : "MATIKAN";
+      if (rainAC && rainGain) rainGain.gain.setTargetAtTime(SND.muted ? 0 : 0.05 + 0.13 * SND.vol, rainAC.currentTime, 0.3);
+      saveSettings();
     }
     document.getElementById("btnMute").addEventListener("click", function(){ SND.unlock(); toggleMute(); });
-    document.getElementById("volSlider").addEventListener("input", function(){ SND.vol = this.value / 100; });
+    document.getElementById("volSlider").addEventListener("input", function(){ SND.vol = this.value / 100; saveSettings(); });
     document.getElementById("btnStart").addEventListener("click", function(){
       SND.unlock(); sfx("click");
+      wipeSave();
       startScr.classList.remove("on");
       document.getElementById("hud").classList.add("on");
       startNight(1);
@@ -1534,6 +1643,7 @@
     document.getElementById("btnNext").addEventListener("click", function(){ sfx("click"); advanceToDay(); });
     document.getElementById("btnRestart").addEventListener("click", function(){
       sfx("click"); cancelAutoAdvance(); endScr.classList.remove("on");
+      wipeSave();
       G.totalMoney = 0; G.night = 1; G.endless = false;
       startNight(1);
     });
@@ -1578,7 +1688,11 @@
 
     /* ---------------- manajemen malam ---------------- */
     function startNight(n){
-      G.phase = "night"; setLighting("night", true); dayCleanup();
+      G.phase = "night"; setLighting("night", true); dayCleanup(); parkVehiclesHome();
+      if (G.wearingJacket){ // malam = jualan mie: jaket Gojek + helm OTOMATIS dilepas & tersimpan di rumah, baju penjual mie dipakai lagi
+        removeJacket(true);
+        setTimeout(function(){ if (G.phase === "night") toast("Jaket Gojek & helm sudah dilepas dan tersimpan di rumah — kamu kembali berpakaian penjual mie.", "", 2800); }, 3700);
+      }
       document.getElementById("phaseVal").textContent = "Malam";
       document.getElementById("targetLab").textContent = "Target Malam Ini";
       document.getElementById("traybar").style.display = "";
@@ -1599,13 +1713,18 @@
       SND.setLoop("music-opening", 0.18);
       SND.stopGhostLoops(); // mulai malam dari keadaan senyap — loop hantu naik lagi hanya saat hantu benar-benar dekat
       G.state = "playing"; G.started = true;
+      G.rain = (n === 2) || (n === 3 && Math.random() < 0.35) || (n >= 4 && Math.random() < 0.45);
+      G.sideDone = false; G.sideQuest = null; G.sideT = 38 + Math.random() * 30; clearLostItem();
+      rainPts.visible = G.rain; rainAudio(G.rain);
       updateTray();
-      toast("Malam " + n + (G.endless ? " (Tanpa Akhir)" : "") + " — target " + rp(targetTonight()) + ". Selamat jualan!", "good", 3200);
+      toast("Malam " + n + (G.endless ? " (Tanpa Akhir)" : "") + " — target " + rp(targetTonight()) + (G.rain ? ". HUJAN turun malam ini: pelanggan lebih sepi, tapi yang datang memberi tip lebih besar!" : ". Selamat jualan!"), "good", 3400);
+      saveGame();
     }
     function endNight(){
       G.state = "ended"; G.flashOn = false;
       SND.setLoop("masak-frying-pan", 0); SND.setLoop("masak-kettle-boiling", 0);
       SND.stopGhostLoops(); // malam selesai: detak jantung, geraman & drone hantu mati seketika, tidak ikut ke layar ringkasan
+      rainAudio(false);
       var success = G.tonight >= targetTonight();
       G.lastSuccess = success;
       if (success){
@@ -1618,8 +1737,10 @@
       document.getElementById("endText").textContent = success
         ? "Kamu mengumpulkan " + rp(G.tonight) + " malam ini (target " + rp(targetTonight()) + "). Total tabungan: " + rp(G.totalMoney) + "." + (G.night === 3 ? " Kamu menamatkan 3 malam! Mode Tanpa Akhir terbuka — target naik terus setiap malam." : " Besok malam target naik, dan hantu makin berani…")
         : "Kamu hanya mengumpulkan " + rp(G.tonight) + " dari target " + rp(targetTonight()) + ". Coba lagi: masak sebelum antrean panjang, sajikan cepat untuk tip, dan jangan biarkan Tuyul mencuri.";
+      if (success) G.tonight = 0; // FIX hitung ganda: penghasilan malam yang sudah masuk tabungan tidak boleh ikut terhitung lagi sebagai "tonight" selama siang (dulu uang tampil & bisa dibelanjakan dua kali)
       document.getElementById("btnNext").textContent = "PAGI DATANG — BELANJA & KERJA SIANG ☀";
       endScr.classList.add("on");
+      saveGame();
       scheduleAutoAdvance("day");
     }
 
@@ -1772,6 +1893,7 @@
       if (G.state !== "playing" || G.cooking){ setPrompt(null); return; }
       var f = frontEnt();
       if (tuyul && tuyul.state === "steal"){ setPrompt("Tuyul mencuri uangmu — dekati atau sorot dia!"); return; }
+      if (G.lostItem && distToPlayer(G.lostItem.position) < 2.4){ setPrompt("<b>E</b> Ambil dompet yang jatuh"); return; }
       if (f && distToPlayer(f.mesh.position) < 2.5){
         if (f.kind === "ghost") setPrompt("Itu <b style='background:#ff5a4d;color:#fff'>HANTU</b> " + f.ghostName + " — sorot senter (F) & hadapi dia untuk mengusir!");
         else setPrompt("<b>E</b> Sajikan ke " + f.name + " (" + f.orderText + ")");
@@ -1825,10 +1947,13 @@
       if (G.spawnT <= 0){
         spawnEnt();
         var base = Math.max(2.8, 6.4 - G.night * 0.45 - (G.nightT / NIGHT_LEN) * 2.2);
+        if (G.rain) base *= 1.5; // hujan: pelanggan datang lebih jarang — diimbangi tip hujan yang lebih besar + pesanan spesial
         G.spawnT = base * (0.75 + Math.random() * 0.5);
       }
       tuyulTimer -= dt;
       if (tuyulTimer <= 0 && G.nightT > 20 && !tuyul) spawnTuyul();
+      updateRain(dt);
+      updateSideQuest(dt, t);
 
       // jumpscare timer
       if (G.scareT > 0){ G.scareT -= dt; if (G.scareT <= 0) scareEl.classList.remove("on"); }
@@ -1846,6 +1971,7 @@
         var dx = (-s) * iz + c * ix, dz = (-c) * iz + (-s) * ix;
         var len = Math.hypot(dx, dz); dx /= len; dz /= len;
         var spd = sprint ? 7.0 : 4.3;
+        if (joyVec.on) spd *= (0.45 + 0.55 * joyVec.mag);
         player.position.x = Math.max(-30, Math.min(30, player.position.x + dx * spd * dt));
         player.position.z = Math.max(-16, Math.min(23, player.position.z + dz * spd * dt));
         // tabrakan gerobak
@@ -1947,7 +2073,7 @@
           fl.mats.forEach(function(m){ m.emissiveIntensity = 0.3 + Math.random() * 0.6; });
         } else {
           fl.light.intensity = fl.base;
-          fl.mats.forEach(function(m){ m.emissiveIntensity = 1.6; });
+          fl.mats.forEach(function(m){ m.emissiveIntensity = 2.1; });
         }
       });
 
@@ -1989,16 +2115,16 @@
     var LOAK_POS = { x: 186, z: 330 };
     var CAR_PRICE = 1250000;
     function moneyAvail(){ return G.totalMoney + G.tonight; }
-    function spendMoney(n){ if (moneyAvail() < n) return false; G.totalMoney -= n; G.daySpent += n; return true; }
-    function earnMoney(n, kind){ G.totalMoney += n; G.dayEarned += n; if (kind && G.stats[kind] != null) G.stats[kind] += n; }
+    function spendMoney(n){ if (moneyAvail() < n) return false; G.totalMoney -= n; G.daySpent += n; saveGameSoon(); return true; }
+    function earnMoney(n, kind){ G.totalMoney += n; G.dayEarned += n; if (kind && G.stats[kind] != null) G.stats[kind] += n; saveGameSoon(); }
     function dist2D(ax, az, bx, bz){ var dx = ax - bx, dz = az - bz; return Math.sqrt(dx*dx + dz*dz); }
     function fmtKm(units){ return units < 1000 ? Math.round(units) + " m" : (units / 1000).toFixed(1).replace(".", ",") + " km"; }
 
     /* ---------------- pencahayaan siang / malam ---------------- */
     var LIGHT_PRESETS = {
-      night: { bg: 0x07080f, fog: 0x07080f, fogD: 0.015,  hemiSky: 0x8fa8d8, hemiGnd: 0x241a12, hemiI: 0.9,  sun: 0xaac4ff, sunI: 1.05, amb: 0x3a4a6a, ambI: 0.55, exp: 1.42, dayness: 0 },
-      dawn:  { bg: 0x74607e, fog: 0x8a7290, fogD: 0.0038, hemiSky: 0xe8c09a, hemiGnd: 0x40342a, hemiI: 1.05, sun: 0xffb37a, sunI: 1.35, amb: 0x7a6a8a, ambI: 0.5,  exp: 1.25, dayness: 0.45 },
-      day:   { bg: 0x9fd0ee, fog: 0xc4e2f4, fogD: 0.0011, hemiSky: 0xcfe4ff, hemiGnd: 0x66744e, hemiI: 1.2,  sun: 0xfff1d4, sunI: 1.65, amb: 0xa8c2de, ambI: 0.5,  exp: 1.02, dayness: 1 }
+      night: { bg: 0x0b0e1a, fog: 0x0b0e1a, fogD: 0.0115, hemiSky: 0x9db4e2, hemiGnd: 0x2e2118, hemiI: 1.3,  sun: 0xaac4ff, sunI: 1.25, amb: 0x46587a, ambI: 0.85, exp: 1.5,  dayness: 0 },
+      dawn:  { bg: 0x7d6a84, fog: 0x937c96, fogD: 0.0034, hemiSky: 0xecc49e, hemiGnd: 0x453829, hemiI: 1.2,  sun: 0xffb37a, sunI: 1.45, amb: 0x86749a, ambI: 0.6,  exp: 1.32, dayness: 0.45 },
+      day:   { bg: 0xa8d6f2, fog: 0xcce8f6, fogD: 0.001,  hemiSky: 0xd6eaff, hemiGnd: 0x6d7c54, hemiI: 1.38, sun: 0xfff1d4, sunI: 1.85, amb: 0xb2cde8, ambI: 0.62, exp: 1.12, dayness: 1 }
     };
     function lightStateFrom(p){ return { bg: new THREE.Color(p.bg), fog: new THREE.Color(p.fog), fogD: p.fogD,
       hemiSky: new THREE.Color(p.hemiSky), hemiGnd: new THREE.Color(p.hemiGnd), hemiI: p.hemiI,
@@ -2007,16 +2133,16 @@
     function setLighting(name, snap){ lightTgt = lightStateFrom(LIGHT_PRESETS[name]); if (snap){ lightCur = lightStateFrom(LIGHT_PRESETS[name]); applyLighting(); } }
     function applyLighting(){
       scene.background.copy(lightCur.bg); scene.fog.color.copy(lightCur.fog); scene.fog.density = lightCur.fogD;
-      hemi.color.copy(lightCur.hemiSky); hemi.groundColor.copy(lightCur.hemiGnd); hemi.intensity = lightCur.hemiI;
+      hemi.color.copy(lightCur.hemiSky); hemi.groundColor.copy(lightCur.hemiGnd); hemi.intensity = lightCur.hemiI * (0.8 + 0.2 * (G.bright || 1));
       moon.color.copy(lightCur.sun); moon.intensity = lightCur.sunI;
       moon.position.set(-28 + lightCur.dayness * 95, 42 + lightCur.dayness * 48, -20 - lightCur.dayness * 25);
-      amb.color.copy(lightCur.amb); amb.intensity = lightCur.ambI;
-      renderer.toneMappingExposure = lightCur.exp;
+      amb.color.copy(lightCur.amb); amb.intensity = lightCur.ambI * (G.bright || 1);
+      renderer.toneMappingExposure = lightCur.exp * (G.bright || 1);
       if (starPts) starPts.material.opacity = 1 - lightCur.dayness;
       if (moonSpr){ moonSpr.position.set(-55 + lightCur.dayness * 125, 52 + lightCur.dayness * 38, -70 + lightCur.dayness * 25);
         moonSpr.material.color.setHex(lightCur.dayness > 0.6 ? 0xffe9a8 : 0xe8eeff);
         moonSpr.scale.setScalar(16 + lightCur.dayness * 10); }
-      var lampE = lightCur.dayness > 0.65 ? 0.12 : 1.6;
+      var lampE = lightCur.dayness > 0.65 ? 0.12 : 2.1;
       lampHeads.forEach(function(m){ m.emissiveIntensity = lampE; });
     }
     function tickLighting(dt){
@@ -2175,14 +2301,26 @@
         });
       });
     }
+    /* Papan teks DUA SISI yang BENAR: dua bidang saling membelakangi, masing-masing
+       menampilkan tekstur dari sisi depannya — teks terbaca normal dari depan maupun
+       belakang, BUKAN cermin seperti bidang DoubleSide biasa. */
+    function signPlane(w, h, tex, matOpts){
+      var opts = { map: tex, roughness: 0.7 };
+      if (matOpts) for (var k in matOpts) opts[k] = matOpts[k];
+      var geo = new THREE.PlaneGeometry(w, h);
+      var mtl = new THREE.MeshStandardMaterial(opts);
+      var grp = new THREE.Group();
+      var f = new THREE.Mesh(geo, mtl); f.position.z = 0.015; f.castShadow = true; grp.add(f);
+      var b = new THREE.Mesh(geo, mtl); b.rotation.y = Math.PI; b.position.z = -0.015; b.castShadow = true; grp.add(b);
+      return grp;
+    }
     function boardSign(x, z, ry, w, h, yTop, tex){
       var grp = new THREE.Group();
       var poleM = mat(0x3a3f46, 0.5);
       grp.add(box(0.14, yTop, 0.14, poleM, -w/2 + 0.3, yTop/2, 0));
       grp.add(box(0.14, yTop, 0.14, poleM, w/2 - 0.3, yTop/2, 0));
-      var board = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, side: THREE.DoubleSide }));
-      board.position.y = yTop - h/2; board.castShadow = true; grp.add(board);
+      var board = signPlane(w, h, tex);
+      board.position.y = yTop - h/2; grp.add(board);
       grp.position.set(x, 0, z); grp.rotation.y = ry || 0; scene.add(grp);
       return grp;
     }
@@ -2279,8 +2417,7 @@
       var grp = new THREE.Group();
       var pm = mat(0x8a2f23, 0.8);
       grp.add(box(0.7, 8.5, 0.7, pm, -6.4, 4.25, 0)); grp.add(box(0.7, 8.5, 0.7, pm, 6.4, 4.25, 0));
-      var banner = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 2.6),
-        new THREE.MeshStandardMaterial({ map: signTexture([{ t: city, big: true }, { t: km }], "#8a2f23", "#ffd94d", 768, 192), side: THREE.DoubleSide, roughness: 0.8 }));
+      var banner = signPlane(13.5, 2.6, signTexture([{ t: city, big: true }, { t: km }], "#8a2f23", "#ffd94d", 768, 192), { roughness: 0.8 });
       banner.position.y = 7.2; grp.add(banner);
       grp.position.set(x, 0, z); grp.rotation.y = ry; scene.add(grp);
     }
@@ -2313,8 +2450,7 @@
       var torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.66, 0.3), jm); torso.position.y = 1.72; torso.castShadow = true; grp.add(torso);
       grp.add(box(0.2, 0.3, 0.24, mat(0x1faa4d, 0.8), -0.42, 1.78, 0));
       grp.add(box(0.2, 0.3, 0.24, mat(0x1faa4d, 0.8), 0.42, 1.78, 0));
-      var tag = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42),
-        new THREE.MeshStandardMaterial({ map: signTexture([{ t: "JAKET GOJEK", big: true }], "#14532d", "#ffffff", 512, 128), side: THREE.DoubleSide }));
+      var tag = signPlane(1.7, 0.42, signTexture([{ t: "JAKET GOJEK", big: true }], "#14532d", "#ffffff", 512, 128));
       tag.position.set(0, 2.45, 0); grp.add(tag);
       grp.position.set(JACKET_POS.x, 0, JACKET_POS.z); scene.add(grp);
       return grp;
@@ -2399,11 +2535,16 @@
     function enterVehicle(v){
       G.riding = v; v.speed = 0;
       playerBowl.visible = false;
+      if (v.kind === "bike"){
+        SND.play("motor-start", .85); // bunyi starter SEKALI saat menyalakan motor
+        SND.loop("motor-engine", 0.25); SND.setLoop("motor-engine", 0.25); // loop mesin selama berkendara
+      }
       toast("Kamu naik " + v.name.toLowerCase() + ". W = gas, S = rem/mundur, A/D = belok, E = turun.", "good", 2600);
     }
     function exitVehicle(silent){
       var v = G.riding; if (!v) return;
       G.riding = null; v.speed = 0;
+      SND.stopLoop("motor-engine"); // mesin mati SEKETIKA saat turun — tidak boleh nyangkut bunyi terus
       var px = v.x + Math.cos(v.heading) * 1.6, pz = v.z - Math.sin(v.heading) * 1.6;
       player.position.set(px, 0, pz);
       playerState.faceAngle = v.heading;
@@ -2411,6 +2552,16 @@
       if (P.legL) P.legL.rotation.x = 0; if (P.legR) P.legR.rotation.x = 0;
       playerBowl.visible = true;
       if (!silent) sfx("pop");
+    }
+    /* Setiap pergantian fase siang<->malam: motor (dan mobil bila sudah punya) SELALU
+       menunggu terparkir di tempatnya di samping rumah/dekat gerobak — tidak pernah
+       tertinggal di tempat terakhir dipakai, jadi selalu bisa dinaiki lagi.
+       Bensin & kondisi kendaraan TIDAK diubah; hanya posisi parkir + kecepatan 0.
+       (Pemain yang sedang berkendara sudah diturunkan lebih dulu oleh dayCleanup.) */
+    function parkVehiclesHome(){
+      bike.x = HOME_POS.x + 4; bike.z = HOME_POS.z + 7; bike.heading = 2.6; bike.speed = 0;
+      syncVehicleMesh(bike);
+      if (carVeh){ carVeh.x = HOME_POS.x + 10; carVeh.z = HOME_POS.z + 13; carVeh.heading = 0.4; carVeh.speed = 0; syncVehicleMesh(carVeh); }
     }
     var REFUEL_POINTS = [
       { x: 520, z: 70, name: "SPBU Jl. Gajah Mada Timur" }, { x: -520, z: 70, name: "SPBU Jl. Gajah Mada Barat" },
@@ -2482,8 +2633,7 @@
       var dukun = makePerson({ skin: 0xb87a45, skinCss: "#b87a45", face: { eyes: "closed", mouth: "flat", mustache: true },
         hair: "peci", hairColor: 0x101010, shirt: 0x23202a, shirtCss: "#23202a", shirtStyle: null, pants: 0x1d1a17 });
       dukun.position.set(0, 0, -1.3); dukun.rotation.y = 0.4; dg.add(dukun);
-      var dtag = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.8),
-        new THREE.MeshStandardMaterial({ map: signTexture([{ t: "MBAH ROWO — JASA SPIRITUAL", big: true }], "#17110c", "#c9a86a", 768, 160), side: THREE.DoubleSide }));
+      var dtag = signPlane(3.4, 0.8, signTexture([{ t: "MBAH ROWO — JASA SPIRITUAL", big: true }], "#17110c", "#c9a86a", 768, 160));
       dtag.position.set(0, 2.35, 0); dg.add(dtag);
     })();
     // asap kemenyan dukun
@@ -2540,8 +2690,7 @@
         c.add(box(len * 0.92, 0.7, 2.7, mat(0xd8e4ee, 0.2), 0, 2.15, 0));
         c.add(box(len, 0.3, 2.8, mat(0x2b2b30, 0.5), 0, 2.95, 0));
         c.add(box(1.1, 0.8, 1.8, mat(0x17181c, 0.6), -len/2 + 0.8, 0.45, 0)); c.add(box(1.1, 0.8, 1.8, mat(0x17181c, 0.6), len/2 - 0.8, 0.45, 0));
-        if (label){ var t = new THREE.Mesh(new THREE.PlaneGeometry(len * 0.6, 0.8),
-          new THREE.MeshStandardMaterial({ map: signTexture([{ t: label, big: true }], "#20304f", "#ffffff", 512, 96), side: THREE.DoubleSide }));
+        if (label){ var t = signPlane(len * 0.6, 0.8, signTexture([{ t: label, big: true }], "#20304f", "#ffffff", 512, 96));
           t.position.set(0, 1.55, 1.36); c.add(t); }
         return c;
       }
@@ -2663,8 +2812,7 @@
         var jug = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.42, 10), mat(p[1], 0.35));
         jug.position.set(p[0], 1.18, 0); grp.add(jug);
       });
-      var tag = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55),
-        new THREE.MeshStandardMaterial({ map: signTexture([{ t: "ES TEH & GORENGAN", big: true }], "#14532d", "#ffffff", 512, 128), side: THREE.DoubleSide }));
+      var tag = signPlane(2.2, 0.55, signTexture([{ t: "ES TEH & GORENGAN", big: true }], "#14532d", "#ffffff", 512, 128));
       tag.position.set(0, 1.62, 0.5); grp.add(tag);
     })();
     // lampu jalan tambahan di jalan raya
@@ -2700,8 +2848,7 @@
       } else {
         for (var b2 = 0; b2 < 3; b2++) grp.add(box(0.55, 0.38, 0.55, mat([0xe8c95a, 0xd45a7a, 0x8fd0ff][b2], 0.8), -0.9 + b2 * 0.9, 1.22, 0));
       }
-      var tag = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.6),
-        new THREE.MeshStandardMaterial({ map: signTexture([{ t: name, big: true }], kind === "bensin" ? "#7a1410" : "#14532d", "#ffffff", 512, 128), side: THREE.DoubleSide }));
+      var tag = signPlane(2.6, 0.6, signTexture([{ t: name, big: true }], kind === "bensin" ? "#7a1410" : "#14532d", "#ffffff", 512, 128));
       tag.position.set(0, 2.0, 0.85); grp.add(tag);
       var st = { x: x, z: z, name: name, kind: kind };
       ROADSIDE_STALLS.push(st);
@@ -2753,7 +2900,7 @@
     ];
     var RADIO = { audio: null, idx: -1, vol: 0.6, at: null };
     function radioPlay(idx, warkopName){
-      if (!RADIO.audio){ RADIO.audio = new Audio(); RADIO.audio.addEventListener("ended", function(){ radioNext(); }); }
+      if (!RADIO.audio){ RADIO.audio = new Audio(); RADIO.audio.preload = "none"; RADIO.audio.addEventListener("ended", function(){ radioNext(); }); } // lagu dangdut TIDAK dimuat saat halaman dibuka — src baru dipasang di sini, saat radio dinyalakan
       RADIO.idx = ((idx % RADIO_TRACKS.length) + RADIO_TRACKS.length) % RADIO_TRACKS.length;
       if (warkopName) RADIO.at = warkopName;
       RADIO.audio.src = SND.path(RADIO_TRACKS[RADIO.idx].file);
@@ -2786,8 +2933,7 @@
       });
       grp.add(box(0.62, 0.4, 0.3, mat(0x6e3a1e, 0.6), -1.4, 1.3, -1.6));
       grp.add(box(0.3, 0.3, 0.03, mat(0x2b2b30, 0.4), -1.52, 1.3, -1.44));
-      var tag = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.75),
-        new THREE.MeshStandardMaterial({ map: signTexture([{ t: name, big: true }], "#4a2c14", "#ffd94d", 640, 144), side: THREE.DoubleSide }));
+      var tag = signPlane(3.4, 0.75, signTexture([{ t: name, big: true }], "#4a2c14", "#ffd94d", 640, 144));
       tag.position.set(0, 2.35, -0.2); grp.add(tag);
       var w = { x: x, z: z, name: name,
         seat: { x: x + 1.3 * Math.cos(ry) + 1.65 * Math.sin(ry), z: z - 1.3 * Math.sin(ry) + 1.65 * Math.cos(ry) },
@@ -2904,12 +3050,14 @@
     /* ---------------- alur siang ---------------- */
     function dayCleanup(){
       gojekWaiting.slice().forEach(removeGojekWaiting);
-      if (gojekOrder){ scene.remove(gojekOrder.mesh); gojekOrder = null; }
-      if (salesCust){ scene.remove(salesCust.mesh); if (salesCust.bubble) salesCust.bubble.remove(); salesCust = null; }
-      loakBuyers.slice().forEach(function(b){ scene.remove(b.mesh); if (b.bubble) b.bubble.remove(); });
+      if (gojekOrder){ scene.remove(gojekOrder.mesh); removeDayBubble(gojekOrder.bubbleEntry); gojekOrder = null; }
+      if (salesCust){ scene.remove(salesCust.mesh); removeDayBubble(salesCust.bubbleEntry); salesCust = null; }
+      loakBuyers.slice().forEach(function(b){ scene.remove(b.mesh); removeDayBubble(b.bubbleEntry); });
       loakBuyers = [];
-      if (estehCust){ scene.remove(estehCust.mesh); if (estehCust.bubble) estehCust.bubble.remove(); estehCust = null; }
-      dayBubbleList.length = 0;
+      if (estehCust){ scene.remove(estehCust.mesh); removeDayBubble(estehCust.bubbleEntry); estehCust = null; }
+      // jaring pengaman terakhir: SEMUA gelembung teks siang yang tersisa dihapus dari layar —
+      // tidak boleh ada tulisan notifikasi/prompt yang nyangkut atau menumpuk setelah fase berganti
+      dayBubbleList.slice().forEach(removeDayBubble);
       if (DLG.active) endDialogue();
       closePanel();
       dukunKunti.visible = false;
@@ -2926,6 +3074,7 @@
       ents.slice().forEach(function(e){ removeEnt(e); });
       removeTuyul();
       dayCleanup();
+      parkVehiclesHome(); // motor selalu menunggu di samping rumah setiap pagi — siap dinaiki ke Pasar Tanjung
       player.position.set(HOME_POS.x - 4, 0, HOME_POS.z + 4);
       playerState.faceAngle = Math.PI * 0.75; camYaw = Math.PI * 1.7; camDist = 9;
       setLighting("dawn");
@@ -2933,12 +3082,14 @@
       document.getElementById("targetLab").textContent = "Penghasilan Siang Ini";
       document.getElementById("traybar").style.display = "none";
       document.getElementById("fuelStat").style.display = "block";
-      document.getElementById("btnAct").textContent = "INTERAKSI (E)";
+      document.getElementById("btnAct").textContent = "NAIK / INTERAKSI (E)";
       SND.setLoop("music-opening", 0.1); SND.setLoop("ambience-night", 0.05);
       SND.setLoop("bicara-restaurant-crowd", 0);
       SND.stopGhostLoops(); // siang hari: tidak boleh ada sisa suara hantu dari malam
+      G.rain = false; rainPts.visible = false; rainAudio(false); // hujan malam tidak ikut terbawa ke siang
       gojekSpawnT = 12; salesSpawnT = 10; estehSpawnT = 8; loakBuyerT = 12;
       MARKET_STALLS.forEach(function(s){ s.bought = false; });
+      LOAK_STOCK.forEach(function(stk){ stk.forEach(function(s){ s.sold = false; }); }); // stok loak diisi ulang pedagang setiap pagi — jual-beli tidak pernah buntu
       G.state = "day"; G.started = true;
       setObjective("Naik motor & belanja ke Pasar Tanjung (ikuti panah ▲)", MARKET_POS);
       if (!G.introSeen){
@@ -2963,11 +3114,13 @@
       } else {
         toast("Pagi! Misi hari ini: belanja ke Pasar Tanjung, pulang memasak, lalu kerja siang.", "good", 3600);
       }
+      saveGame();
     }
     function endDay(){
       if (G.aboard) alightTransit(); // jangan sampai hari tidak pernah berakhir saat masih di kereta/bus
       G.state = "ended"; G.flashOn = false;
       SND.stopGhostLoops();
+      SND.stopLoop("motor-engine"); // hari berakhir saat masih di atas motor: mesin ikut mati, tidak bunyi di layar ringkasan
       setObjective(null);
       var d = G.dayStats || { gojek: 0, sales: 0, loak: 0, esteh: 0 };
       document.getElementById("daySub").textContent = "Hari ke-" + G.pendingNight + " selesai — jam 17:30";
@@ -2979,6 +3132,7 @@
         "<br>Total tabungan: <b style='color:#ffd94d'>" + rp(G.totalMoney) + "</b>." +
         (G.carOwned ? "<br>Mobil Kijang Kapsul terparkir manis di rumah. Kerja kerasmu membuahkan hasil, Chandra." : (moneyAvail() >= CAR_PRICE ? "<br><b>Tabunganmu sudah cukup untuk membeli mobil di Dealer Sumber Rejeki (Jl. Trunojoyo)!</b> Besok siang, wujudkan adegan itu." : "<br>Target tabungan untuk mobil di dealer: " + rp(CAR_PRICE) + " — kurang " + rp(CAR_PRICE - moneyAvail()) + " lagi."));
       document.getElementById("dayScr").classList.add("on");
+      saveGame();
       SND.play("success", .7);
       scheduleAutoAdvance("night");
     }
@@ -3059,6 +3213,15 @@
         v.z += Math.cos(v.heading) * v.speed * dt;
         v.x = Math.max(-2040, Math.min(2040, v.x)); v.z = Math.max(-2040, Math.min(2040, v.z));
         syncVehicleMesh(v);
+        // suara mesin mengikuti kecepatan: makin kencang makin keras & tinggi nadanya (diam = idle pelan)
+        if (v.kind === "bike"){
+          var eng = SND.loops["motor-engine"];
+          if (eng){
+            var spr = Math.abs(v.speed) / v.maxSpeed;
+            SND.setLoop("motor-engine", 0.22 + spr * 0.5);
+            eng.playbackRate = 0.85 + spr * 0.65;
+          }
+        }
         // pemain duduk di kendaraan
         player.position.set(v.x, v.kind === "bike" ? 0.52 : 0.62, v.z);
         player.rotation.y = v.heading; playerState.faceAngle = v.heading;
@@ -3093,6 +3256,7 @@
           var dx = (-s) * iz + c * ix, dz = (-c) * iz + (-s) * ix;
           var len = Math.hypot(dx, dz); dx /= len; dz /= len;
           var spd = sprint ? 7.4 : 4.6;
+          if (joyVec.on) spd *= (0.45 + 0.55 * joyVec.mag);
           player.position.x = Math.max(-2045, Math.min(2045, player.position.x + dx * spd * dt));
           player.position.z = Math.max(-2045, Math.min(1955, player.position.z + dz * spd * dt));
           if (Math.abs(player.position.x) < 2.0 && Math.abs(player.position.z) < 1.15){
@@ -3198,14 +3362,19 @@
       arrow.style.transform = "translateX(-50%) rotate(" + rot + "deg)";
     }
     var dayBubbleList = [];
-    function makeDayBubble(mesh, who, text, ghost){
+    function makeDayBubble(mesh, who, text, ghost, lifeSec){
+      // ANTI-TUMPUK: satu NPC maksimal punya SATU gelembung teks — bila teks baru dibuat
+      // untuk NPC yang sama, teks lamanya dihapus dulu (diganti, bukan ditumpuk di atasnya)
+      for (var di = dayBubbleList.length - 1; di >= 0; di--)
+        if (dayBubbleList[di].mesh === mesh) removeDayBubble(dayBubbleList[di]);
       var d = document.createElement("div");
       d.className = "bubble" + (ghost ? " ghost" : "");
       d.innerHTML = "<span class='who'></span><span class='ord'></span>";
       d.querySelector(".who").textContent = who;
       d.querySelector(".ord").textContent = text;
       bubblesEl.appendChild(d);
-      var entry = { mesh: mesh, bubble: d };
+      // lifeSec > 0: teks KEDALUWARSA — hilang sendiri setelah sekian detik (lihat updateDayBubbles)
+      var entry = { mesh: mesh, bubble: d, bornAt: performance.now(), life: lifeSec || 0 };
       dayBubbleList.push(entry);
       return entry;
     }
@@ -3215,8 +3384,10 @@
       var i = dayBubbleList.indexOf(entry); if (i >= 0) dayBubbleList.splice(i, 1);
     }
     function updateDayBubbles(){
-      dayBubbleList.forEach(function(en){
+      dayBubbleList.slice().forEach(function(en){
         if (!en.bubble) return;
+        if (!en.mesh || !en.mesh.parent){ removeDayBubble(en); return; } // pemilik teks sudah tidak ada di dunia: teksnya ikut hilang, tidak nyangkut di layar
+        if (en.life && performance.now() - en.bornAt > en.life * 1000){ removeDayBubble(en); return; } // masa hidup teks habis: hilang sendiri, tidak menunggu diganti/dibersihkan
         var h = (en.mesh.userData.height || 1.8) * en.mesh.scale.y + 0.65;
         projV.copy(en.mesh.position); projV.y += h; projV.project(camera);
         if (projV.z > 1 || projV.z < -1){ en.bubble.style.display = "none"; return; }
@@ -3225,6 +3396,187 @@
         en.bubble.style.top = ((-projV.y * .5 + .5) * innerHeight) + "px";
       });
     }
+
+    /* ============================================================
+       SISTEM BARU: HUJAN MALAM • MISI SAMPINGAN • SIMPAN PROGRES •
+       PENGATURAN KECERAHAN — ditambahkan tanpa mengubah gameplay,
+       cerita, karakter, peta, dan suara yang sudah benar.
+       ============================================================ */
+    /* ---------------- hujan: titik hujan 3D + suara hujan ---------------- */
+    var rainN = 1000, rainPos = new Float32Array(rainN * 3), rainVel = new Float32Array(rainN);
+    for (var ri2 = 0; ri2 < rainN; ri2++){ rainPos[ri2*3] = (Math.random()-0.5) * 52; rainPos[ri2*3+1] = Math.random() * 26; rainPos[ri2*3+2] = (Math.random()-0.5) * 52; rainVel[ri2] = 21 + Math.random() * 9; }
+    var rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+    var rainPts = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xa9c8e8, size: 0.16, transparent: true, opacity: 0.55, depthWrite: false }));
+    rainPts.visible = false; rainPts.frustumCulled = false; scene.add(rainPts);
+    function updateRain(dt){
+      if (!G.rain || G.state !== "playing"){ rainPts.visible = false; return; }
+      rainPts.visible = true;
+      rainPts.position.set(player.position.x, 0, player.position.z);
+      var arr = rainGeo.attributes.position.array;
+      for (var i = 0; i < rainN; i++){
+        arr[i*3+1] -= rainVel[i] * dt;
+        arr[i*3] += dt * 2.2; // miring tertiup angin
+        if (arr[i*3+1] < 0){ arr[i*3+1] = 24 + Math.random() * 3; arr[i*3] = (Math.random()-0.5) * 52; arr[i*3+2] = (Math.random()-0.5) * 52; }
+        if (arr[i*3] > 27) arr[i*3] = -27;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+      scene.fog.density = 0.0145;
+    }
+    var rainAC = null, rainGain = null;
+    function rainAudio(on){
+      try {
+        if (on){
+          if (!rainAC){
+            var ACtx = window.AudioContext || window.webkitAudioContext; if (!ACtx) return;
+            rainAC = new ACtx();
+            var len = rainAC.sampleRate * 2, buf = rainAC.createBuffer(1, len, rainAC.sampleRate), d = buf.getChannelData(0), last = 0;
+            for (var i = 0; i < len; i++){ var w = Math.random() * 2 - 1; last = (last + 0.06 * w) / 1.06; d[i] = (last * 2.4 + w * 0.35) * 0.8; }
+            var src = rainAC.createBufferSource(); src.buffer = buf; src.loop = true;
+            var f = rainAC.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1600;
+            rainGain = rainAC.createGain(); rainGain.gain.value = 0;
+            src.connect(f); f.connect(rainGain); rainGain.connect(rainAC.destination); src.start();
+          }
+          if (rainAC.state === "suspended") rainAC.resume();
+          rainGain.gain.setTargetAtTime(SND.muted ? 0 : 0.05 + 0.13 * SND.vol, rainAC.currentTime, 0.8);
+        } else if (rainAC && rainGain){
+          rainGain.gain.setTargetAtTime(0, rainAC.currentTime, 0.4);
+        }
+      } catch(e){}
+    }
+
+    /* ---------------- misi sampingan malam (mulai malam ke-2) ---------------- */
+    function clearLostItem(){ if (G.lostItem){ scene.remove(G.lostItem); G.lostItem = null; } }
+    function spawnSideQuest(){
+      if (G.night % 2 === 0){
+        // malam genap: pesanan khusus Pak RT untuk ronda — sajikan 2 mangkuk menu yang sama
+        var ent = { kind: "human", state: "walk", patience: 0, maxPatience: 120, fear: 0, phase: Math.random()*6, arrived: false, laughT: 9999,
+          name: "Pak RT", quest: true, servings: 2, servedCount: 0, orderIdx: 1 + Math.floor(Math.random()*2), speed: 2.5 };
+        ent.orderText = "PESANAN KHUSUS: 2x " + MENUS[ent.orderIdx].name + " buat ronda";
+        ent.mesh = makePerson(randomCustomerCfg());
+        ent.patience = ent.maxPatience;
+        var sp = SPAWNS[Math.floor(Math.random()*SPAWNS.length)]; ent.mesh.position.copy(sp);
+        scene.add(ent.mesh); ent.bubble = makeBubble(ent); ents.push(ent);
+        G.sideQuest = ent;
+        toast("Pak RT datang: PESANAN KHUSUS 2 mangkuk " + MENUS[ent.orderIdx].name + " untuk ronda malam — ada bonus " + rp(30000) + "!", "good", 4400);
+      } else {
+        // malam ganjil (>= 3): cari dompet pelanggan yang jatuh di sekitar Alun-Alun
+        var g = new THREE.Group();
+        var glow = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.3), new THREE.MeshStandardMaterial({ color: 0x6b4a2a, emissive: 0xffb84d, emissiveIntensity: 1.4, roughness: 0.6 }));
+        g.add(glow);
+        var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.22, 3.2, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd94d, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+        beam.position.y = 1.7; g.add(beam);
+        g.position.set(Math.random()*36 - 18, 0.35, -8 + Math.random()*24);
+        scene.add(g);
+        G.lostItem = g; G.sideQuest = "lost";
+        toast("Seorang pelanggan panik — DOMPET-nya jatuh entah di mana di sekitar Alun-Alun! Cari benda bercahaya keemasan; uang terima kasih " + rp(25000) + " menantimu.", "good", 4600);
+      }
+    }
+    function updateSideQuest(dt, t){
+      if (G.sideDone) return;
+      if (!G.sideQuest){
+        if (G.night >= 2 && G.nightT > 30){ G.sideT -= dt; if (G.sideT <= 0) spawnSideQuest(); }
+        return;
+      }
+      if (G.sideQuest === "lost"){
+        if (G.lostItem){ G.lostItem.rotation.y += dt * 1.5; G.lostItem.position.y = 0.35 + Math.sin(t * 2.4) * 0.08; }
+        return;
+      }
+      if (G.sideQuest.state === "flee" || ents.indexOf(G.sideQuest) < 0){ G.sideQuest = null; G.sideDone = true; }
+    }
+
+    /* ---------------- SIMPAN PROGRES OTOMATIS (localStorage) ---------------- */
+    var SAVE_KEY = "mieAyamChandra.save.v1", SET_KEY = "mieAyamChandra.settings.v1", saveThrottle = 0;
+    function saveGame(){
+      if (!G.started || G.state === "menu" || G.state === "help") return;
+      try {
+        var ph = G.phase === "day" ? "day" : "night";
+        var svNight = G.night, svPend = G.pendingNight || G.night + 1;
+        if (G.state === "ended" && G.phase === "night"){ ph = "day"; svPend = G.lastSuccess ? G.night + 1 : G.night; }
+        else if (G.state === "ended" && G.phase === "day"){ ph = "night"; svNight = G.pendingNight || G.night + 1; }
+        var s = { v: 1, phase: ph, night: svNight, pendingNight: svPend, endless: !!G.endless,
+          totalMoney: G.totalMoney, introSeen: !!G.introSeen, dukunSeen: !!G.dukunSeen,
+          hasJacket: !!G.hasJacket, wearingJacket: !!G.wearingJacket, carOwned: !!G.carOwned,
+          shopDone: !!G.shopDone, prepDone: !!G.prepDone, bag: (G.bag || []).slice(),
+          stalls: MARKET_STALLS.map(function(x){ return !!x.bought; }),
+          bike: { fuel: bike.fuel, x: bike.x, z: bike.z, heading: bike.heading },
+          carFuel: carVeh ? carVeh.fuel : 100, stats: G.stats, savedAt: Date.now() };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      } catch(e){}
+    }
+    function saveGameSoon(){ var now = Date.now(); if (now - saveThrottle > 2000){ saveThrottle = now; saveGame(); } }
+    function loadSave(){ try { var raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; var s = JSON.parse(raw); return (s && s.v === 1) ? s : null; } catch(e){ return null; } }
+    function wipeSave(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} refreshTitleSave(); }
+    function refreshTitleSave(){
+      var bc = document.getElementById("btnContinue"), bw = document.getElementById("btnWipeSave"), si = document.getElementById("saveInfo"), bs = document.getElementById("btnStart");
+      if (!bc || !bs) return;
+      var s = loadSave();
+      if (s){
+        bc.style.display = ""; bw.style.display = ""; si.style.display = "";
+        document.getElementById("contInfo").textContent = (s.phase === "day" ? "SIANG — MENUJU MALAM " + (s.pendingNight || s.night) : "MALAM " + s.night) + " • " + rp(s.totalMoney || 0);
+        si.innerHTML = "Progres terakhir tersimpan otomatis: tabungan <b>" + rp(s.totalMoney || 0) + "</b>" + (s.carOwned ? " • mobil Kijang ✓" : "") + (s.hasJacket ? " • jaket Gojek ✓" : "") + (s.shopDone ? " • belanja pasar ✓" : "") + (s.prepDone ? " • masak persiapan ✓" : "") + ".";
+        bs.textContent = "MULAI DARI MALAM 1 (ULANG DARI NOL)";
+      } else {
+        bc.style.display = "none"; bw.style.display = "none"; si.style.display = "none";
+        bs.textContent = "MULAI JUALAN — MALAM 1";
+      }
+    }
+    function continueGame(){
+      var s = loadSave(); if (!s) return;
+      SND.unlock(); sfx("click");
+      startScr.classList.remove("on");
+      document.getElementById("hud").classList.add("on");
+      G.totalMoney = s.totalMoney || 0; G.endless = !!s.endless; G.introSeen = !!s.introSeen;
+      if (s.stats) G.stats = s.stats;
+      G.hasJacket = !!s.hasJacket; G.wearingJacket = !!s.wearingJacket; G.carOwned = !!s.carOwned;
+      G.dukunSeen = !!s.dukunSeen; G.bag = (s.bag || []).slice();
+      if (G.hasJacket && G.wearingJacket){ jacketMesh.visible = false; if (!G._jacketVis){ G._jacketVis = true; applyJacketVisual(); } }
+      else if (G.hasJacket){ jacketMesh.visible = true; removeJacketVisual(); }
+      if (s.bike){ bike.fuel = s.bike.fuel; bike.x = s.bike.x; bike.z = s.bike.z; bike.heading = s.bike.heading || 0; syncVehicleMesh(bike); }
+      if (G.carOwned && !carVeh){ carVeh = makeVehicle("car", dealerCarMeshes[3], HOME_POS.x + 10, HOME_POS.z + 13, 0.4); carVeh.fuel = (s.carFuel == null ? 100 : s.carFuel); syncVehicleMesh(carVeh); }
+      if (s.phase === "day"){
+        G.pendingNight = s.pendingNight || (s.night + 1);
+        startDay();
+        (s.stalls || []).forEach(function(b, i){ if (MARKET_STALLS[i]) MARKET_STALLS[i].bought = !!b; });
+        G.shopDone = !!s.shopDone; G.prepDone = !!s.prepDone; G.priceBuff = s.prepDone ? 1.2 : 1;
+        if (G.shopDone && !G.prepDone) setObjective("Pulang ke rumah & masak persiapan jualan", HOME_POS);
+        else if (G.shopDone && G.prepDone) setObjective(null);
+        toast("Progres dimuat — selamat datang kembali, Chandra! Tabungan " + rp(G.totalMoney) + ". Lanjutkan harimu.", "good", 3800);
+      } else {
+        startNight(s.night || 1);
+        toast("Melanjutkan dari Malam " + G.night + " — tabungan " + rp(G.totalMoney) + ". Selamat jualan!", "good", 3400);
+      }
+      saveGame();
+    }
+    document.getElementById("btnContinue").addEventListener("click", continueGame);
+    document.getElementById("btnWipeSave").addEventListener("click", function(){ sfx("click"); wipeSave(); });
+    document.addEventListener("visibilitychange", function(){ if (document.hidden) saveGame(); });
+
+    /* ---------------- PENGATURAN: kecerahan & volume (tersimpan) ---------------- */
+    function saveSettings(){ try { localStorage.setItem(SET_KEY, JSON.stringify({ bright: G.bright, vol: Math.round(SND.vol * 100), muted: SND.muted })); } catch(e){} }
+    function setBright(v){
+      G.bright = Math.max(0.7, Math.min(1.6, (v || 115) / 100));
+      document.querySelectorAll(".brightSlider").forEach(function(sl){ sl.value = Math.round(G.bright * 100); });
+      var bv = document.getElementById("brightVal"); if (bv) bv.textContent = Math.round(G.bright * 100) + "%";
+      try { applyLighting(); } catch(e){}
+      saveSettings();
+    }
+    (function initSettings(){
+      try {
+        var st = JSON.parse(localStorage.getItem(SET_KEY) || "null");
+        if (st){
+          if (st.bright) G.bright = Math.max(0.7, Math.min(1.6, st.bright));
+          if (st.vol != null){ SND.vol = st.vol / 100; var vs = document.getElementById("volSlider"); if (vs) vs.value = st.vol; }
+          if (st.muted){ SND.muted = true; document.getElementById("btnMute").textContent = "NYALAKAN"; }
+        }
+      } catch(e){}
+      document.querySelectorAll(".brightSlider").forEach(function(sl){
+        sl.value = Math.round(G.bright * 100);
+        sl.addEventListener("input", function(){ setBright(parseInt(this.value, 10) || 115); });
+      });
+      var bv = document.getElementById("brightVal"); if (bv) bv.textContent = Math.round(G.bright * 100) + "%";
+      try { applyLighting(); } catch(e){}
+    })();
+    refreshTitleSave();
 
     /* ---------------- kereta & bus ---------------- */
     function updateTrain(dt){
@@ -3372,7 +3724,7 @@
           { who: "Penumpang", text: "Maaf, Mas… driver Gojek saya mana, ya? Kok bukan yang pakai jaket hijau?" },
           { who: "Chandra", text: "(Aduh — jaket Gojek-ku masih tergantung di rumah! Tanpa jaket itu, penumpang tidak akan mengenaliku. Ambil dulu di rumah.)" }
         ], null); }
-        else toast("Kamu punya jaketnya — tapi sedang tidak dipakai?! (Jaket otomatis dipakai saat diambil; coba ambil lagi di rumah.)", "bad", 3000);
+        else toast("Kamu punya jaketnya — tapi sedang tidak dipakai! Pakai dulu di teras rumah atau lewat panel Rumah, baru jemput penumpang.", "bad", 3200);
         return;
       }
       removeDayBubble(w.bubbleEntry);
@@ -3529,7 +3881,7 @@
       var mesh = makePerson(randomCustomerCfg()); mesh.position.set(x, 0, z); scene.add(mesh);
       var price = Math.round(item.buy * item.sellMul / 1000) * 1000;
       var b = { mesh: mesh, item: item.name, price: price, phase: Math.random() * 6 };
-      b.bubbleEntry = makeDayBubble(mesh, "PEMBELI LOAK", "Beli: " + item.name + " — " + rp(price), false);
+      b.bubbleEntry = makeDayBubble(mesh, "PEMBELI LOAK", "Beli: " + item.name + " — " + rp(price), false, 25); // teks penawaran pembelian: hilang sendiri setelah 25 detik
       loakBuyers.push(b);
     }
     function sellToBuyer(b){
@@ -3625,26 +3977,53 @@
     function takeJacket(){
       G.hasJacket = true; G.wearingJacket = true;
       jacketMesh.visible = false;
-      applyJacketVisual();
+      if (!G._jacketVis){ G._jacketVis = true; applyJacketVisual(); }
       sfx("success");
       toast("Kamu memakai JAKET GOJEK hijau + helm. Sekarang penumpang mengenalimu sebagai driver!", "good", 3600);
       if (G.objective && /jaket/i.test(G.objective.text)) setObjective(null);
     }
+    var jacketRestore = null; // potret penampilan ASLI penjual mie (kemeja merah + celemek) sebelum jaket Gojek dipakai — untuk memulihkannya saat jaket dilepas
     function applyJacketVisual(){
       var P = player.userData.parts;
+      if (!jacketRestore) jacketRestore = { torsoMats: P.torso.material, hidden: [] };
+      P.head.children.slice().forEach(function(k){ if (k.name === "gojekHelm") P.head.remove(k); }); // idempoten: bersihkan sisa helm lama dulu
       var frontM = new THREE.MeshStandardMaterial({ map: shirtTex("#1faa4d", "stripe", "rgba(255,255,255,.85)"), roughness: 0.85 });
       var sideM = mat(0x1faa4d, 0.85);
       P.torso.material = [sideM, sideM, sideM, sideM, frontM, sideM];
       player.traverse(function(o){
-        if (o.isMesh && o.geometry && o.geometry.parameters && Math.abs(o.geometry.parameters.depth - 0.03) < 0.002 && Math.abs(o.geometry.parameters.width - 0.56) < 0.02) o.visible = false;
+        if (o.isMesh && o.geometry && o.geometry.parameters && Math.abs(o.geometry.parameters.depth - 0.03) < 0.002 && Math.abs(o.geometry.parameters.width - 0.56) < 0.02){ o.visible = false; if (jacketRestore.hidden.indexOf(o) < 0) jacketRestore.hidden.push(o); }
       });
       // HELM BESAR: menutupi seluruh kepala — rambut & poni disembunyikan di dalam helm (tidak ada lagi rambut menyembul keluar)
       player.traverse(function(o){ if (o.name === "hairGrp" || o.name === "fringeGrp") o.visible = false; });
       var helm = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x1faa4d, 0.35));
-      helm.position.y = 0.37; helm.castShadow = true; P.head.add(helm);
+      helm.name = "gojekHelm"; helm.position.y = 0.37; helm.castShadow = true; P.head.add(helm);
       var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.465, 0.475, 0.09, 16, 1, true), mat(0x14753a, 0.5));
-      rim.position.y = 0.37; P.head.add(rim);
-      P.head.add(box(0.52, 0.1, 0.03, mat(0x1c2733, 0.2), 0, HEAD_S / 2 + 0.08, HEAD_S / 2 + 0.1));
+      rim.name = "gojekHelm"; rim.position.y = 0.37; P.head.add(rim);
+      var visor = box(0.52, 0.1, 0.03, mat(0x1c2733, 0.2), 0, HEAD_S / 2 + 0.08, HEAD_S / 2 + 0.1);
+      visor.name = "gojekHelm"; P.head.add(visor);
+    }
+    /* lepas jaket Gojek + helm: penampilan kembali jadi penjual mie (kemeja merah + celemek putih + kacamata + rambut) */
+    function removeJacketVisual(){
+      var P = player.userData.parts;
+      if (P && P.head) P.head.children.slice().forEach(function(k){ if (k.name === "gojekHelm") P.head.remove(k); });
+      if (jacketRestore){
+        if (P && P.torso) P.torso.material = jacketRestore.torsoMats;
+        jacketRestore.hidden.forEach(function(o){ o.visible = true; });
+      }
+      player.traverse(function(o){ if (o.name === "hairGrp" || o.name === "fringeGrp") o.visible = true; });
+    }
+    function removeJacket(silent){
+      G.wearingJacket = false;
+      jacketMesh.visible = true; // jaket kembali tergantung di teras rumah
+      removeJacketVisual();
+      if (!silent){ sfx("pop"); toast("Jaket Gojek & helm dilepas dan disimpan di teras rumah. Kamu kembali berpakaian penjual mie — siap jualan!", "good", 3000); }
+    }
+    function wearJacketAgain(){
+      G.wearingJacket = true;
+      jacketMesh.visible = false;
+      applyJacketVisual();
+      sfx("success");
+      toast("Jaket Gojek + helm dipakai lagi. Penumpang akan mengenalimu sebagai driver!", "good", 2800);
     }
     function startPrep(){
       G.cooking = { t: 0, dur: 6, menu: -1 };
@@ -3787,7 +4166,11 @@
         return { label: "Motor MOGOK (bensin habis!) — bensin eceran darurat Rp30.000", fn: function(){ emergencyFuel(bike); } };
       if (dist2D(p.x, p.z, bike.x, bike.z) < 3.2) return { label: "Naik motor", fn: function(){ enterVehicle(bike); } };
       if (carVeh && dist2D(p.x, p.z, carVeh.x, carVeh.z) < 4.2) return { label: "Naik mobil", fn: function(){ enterVehicle(carVeh); } };
-      if (!G.hasJacket && dist2D(p.x, p.z, JACKET_POS.x, JACKET_POS.z) < 3.2) return { label: "Ambil & pakai JAKET GOJEK", fn: takeJacket };
+      if (dist2D(p.x, p.z, JACKET_POS.x, JACKET_POS.z) < 3.2){
+        if (!G.hasJacket) return { label: "Ambil & pakai JAKET GOJEK", fn: takeJacket };
+        if (G.wearingJacket) return { label: "Lepas JAKET GOJEK & helm (simpan di teras)", fn: function(){ removeJacket(false); } };
+        return { label: "Pakai lagi JAKET GOJEK & helm", fn: wearJacketAgain };
+      }
       if (!G.shopDone){
         for (var mi2 = 0; mi2 < MARKET_STALLS.length; mi2++){
           var s2 = MARKET_STALLS[mi2];
@@ -3850,8 +4233,9 @@
     }
     function openHomePanel(){
       openPanel("Rumah Chandra — Sebelah Gerobak, Alun-Alun", "Rumah",
-        "<p>Jaket Gojek: <b>" + (G.hasJacket ? "sudah diambil & dipakai" : "masih tergantung di teras") + "</b>.<br>Belanja pasar: <b>" + (G.shopDone ? "lengkap ✓" : "belum") + "</b> • Persiapan masak: <b>" + (G.prepDone ? "siap ✓" : "belum") + "</b>.<br>Tas barang loak: " + (G.bag.length ? G.bag.join(", ") : "(kosong)") + ".<br>Mobil: " + (G.carOwned ? "Kijang Kapsul terparkir di samping rumah." : "belum punya — tabung " + rp(CAR_PRICE) + " dan beli di Dealer Sumber Rejeki.") + "</p>",
-        [ { label: "Tidur siang sebentar (kewarasan pulih, waktu berjalan 1 jam)", cb: function(){
+        "<p>Jaket Gojek: <b>" + (G.hasJacket ? (G.wearingJacket ? "sedang dipakai" : "tersimpan di rumah — pakai lagi di teras untuk narik Gojek") : "masih tergantung di teras") + "</b>.<br>Belanja pasar: <b>" + (G.shopDone ? "lengkap ✓" : "belum") + "</b> • Persiapan masak: <b>" + (G.prepDone ? "siap ✓" : "belum") + "</b>.<br>Tas barang loak: " + (G.bag.length ? G.bag.join(", ") : "(kosong)") + ".<br>Mobil: " + (G.carOwned ? "Kijang Kapsul terparkir di samping rumah." : "belum punya — tabung " + rp(CAR_PRICE) + " dan beli di Dealer Sumber Rejeki.") + "</p>",
+        [ { label: G.hasJacket ? (G.wearingJacket ? "Lepas JAKET GOJEK & helm (simpan di rumah)" : "Pakai JAKET GOJEK & helm") : "Jaket Gojek belum diambil (tergantung di teras)", disabled: !G.hasJacket, cb: function(){ closePanel(); if (G.wearingJacket) removeJacket(false); else wearJacketAgain(); } },
+          { label: "Tidur siang sebentar (kewarasan pulih, waktu berjalan 1 jam)", cb: function(){
             closePanel(); G.sanity = 100; G.dayT += DAY_LEN * (60 / 690);
             toast("Kamu tidur siang sebentar. Segar lagi!", "good", 2200);
           } },
@@ -4009,6 +4393,7 @@
 
     /* ---------------- loop utama ---------------- */
     var clk = new THREE.Clock();
+    var saveTick = 0;
     function animate(){
       requestAnimationFrame(animate);
       var dt = Math.min(clk.getDelta(), 0.05);
@@ -4019,6 +4404,8 @@
         updateBubbles();
         renderer.render(scene, camera);
       }
+      saveTick += dt; if (saveTick > 10){ saveTick = 0; saveGame(); }
+      if (window.__loadDone && !window.__loadDoneCalled){ window.__loadDoneCalled = true; window.__loadDone(); }
     }
     animate();
     addEventListener("resize", function(){
