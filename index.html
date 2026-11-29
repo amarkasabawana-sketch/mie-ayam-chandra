@@ -18,7 +18,7 @@
       #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; display: none; }
       #hud.on { display: block; }
       .plate { background: rgba(8,10,20,.78); border: 1px solid rgba(140,170,255,.22); border-radius: 6px; backdrop-filter: blur(2px); }
-      #topbar { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+      #topbar { position: absolute; top: 8px; left: 8px; right: 58px; display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
       .stat { padding: 6px 12px; min-width: 108px; }
       .stat .lab { font-size: 10px; letter-spacing: .12em; color: #9fb4d8; text-transform: uppercase; }
       .stat .val { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
@@ -99,6 +99,15 @@
       #joy { position: absolute; left: 16px; bottom: 122px; width: 118px; height: 118px; display: none; pointer-events: auto; touch-action: none; z-index: 6; }
       #joyBase { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(140,170,255,.35); background: rgba(8,10,20,.45); }
       #joyKnob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%; background: rgba(70,90,140,.85); border: 2px solid rgba(200,220,255,.5); transform: translate(-50%,-50%); }
+      /* joystick WAJIB muncul di perangkat sentuh — aturan ini sengaja SETELAH aturan dasar #joy di atas
+         (aturan lama kalah urutan sehingga joystick tidak pernah tampil) */
+      @media (pointer: coarse) { #joy { display: block; } }
+      body.touch #joy { display: block; }
+      /* ---------- tombol fullscreen kecil (PC & HP) ---------- */
+      #fsBtn { position: fixed; top: 8px; right: 8px; z-index: 55; width: 40px; height: 40px; min-height: 40px; border-radius: 8px; border: 1px solid rgba(140,170,255,.4); background: rgba(8,10,20,.85); color: #bfe0ff; font-size: 20px; line-height: 1; font-weight: 900; padding: 0; }
+      #fsBtn:active { background: rgba(70,90,140,.9); }
+      /* ---------- tombol MENU (khusus HP): semua panel tersembunyi di baliknya) ---------- */
+      #menuBtn { display: none; pointer-events: auto; border: 1px solid rgba(255,217,77,.55); background: rgba(46,38,8,.92); color: #ffd94d; border-radius: 6px; font-weight: 900; font-size: 13px; padding: 6px 12px; letter-spacing: .04em; }
       #saveInfo { margin-top: 10px; font-size: 13px; color: #9fd8bb; background: rgba(20,50,35,.35); border: 1px solid #2b5443; border-radius: 7px; padding: 8px 12px; line-height: 1.45; }
 
       /* ---------- overlays ---------- */
@@ -174,10 +183,35 @@
         #touch { bottom: 92px; }
         #prompt { bottom: 150px; font-size: 13.5px; } #cookWrap { bottom: 186px; }
       }
-    </style>
+      /* ---------- HP: HUD ringkas + semua menu di balik tombol MENU ---------- */
+      @media (max-width: 760px) {
+        #topbar { gap: 5px; }
+        #menuBtn { display: block; }
+        .stat { padding: 4px 7px; min-width: 0; }
+        .stat .lab { font-size: 8.5px; letter-spacing: .08em; }
+        .stat .val { font-size: 13px; }
+        .barwrap { height: 6px; margin-top: 2px; }
+        #targetStat { min-width: 0; }
+        /* panel SUARA + TERANG + Kredit + Peta: tertutup secara default, muncul saat MENU ditekan */
+        #setPanel { display: none; }
+        body.menu-open #setPanel { display: block; flex: 1 1 100%; min-width: 0 !important; }
+        /* pilihan menu mie: ikut tersembunyi di balik MENU supaya bawah layar bersih */
+        #menus { display: none; }
+        body.menu-open #menus { display: flex; flex-wrap: wrap; }
+        /* tombol aksi & joystick turun ke tepi bawah — tengah layar bebas untuk game */
+        #touch { bottom: 12px; }
+        #joy { bottom: 16px; left: 12px; }
+        body.menu-open #joy { bottom: 128px; }
+        #prompt { bottom: 128px; }
+        #cookWrap { bottom: 178px; }
+        #objective { top: auto; bottom: 196px; font-size: 12px; padding: 5px 10px; }
+        #navArrow { top: auto; bottom: 238px; }
+        #toast { top: 100px; font-size: 13px; padding: 7px 12px; }
+      }
   </head>
   <body>
     <div id="game"></div>
+    <button id="fsBtn" title="Layar penuh (fullscreen)">⛶</button>
     <div id="loadScr">
       <div class="loadPanel">
         <div class="loadTitle">Mie Ayam Chandra <span>(Horor)</span></div>
@@ -211,13 +245,14 @@
 
     <div id="hud">
       <div id="topbar">
+        <button id="menuBtn" title="Buka/tutup semua menu">☰ MENU</button>
         <div class="stat plate"><div class="lab">Uang</div><div class="val" id="moneyVal">Rp0</div></div>
         <div class="stat plate"><div class="lab">Jam • <span id="phaseVal">Malam</span> <span id="nightVal">1</span></div><div class="val" id="clockVal">19:00</div></div>
         <div class="stat plate" id="fuelStat"><div class="lab">Bensin Kendaraan</div><div class="barwrap"><div class="barfill" id="fuelFill" style="background:#ff7a4d"></div></div><div class="val" id="fuelVal" style="font-size:14px">100%</div></div>
         <div class="stat plate"><div class="lab">Kewarasan</div><div class="barwrap"><div class="barfill" id="sanityFill"></div></div><div class="val" id="sanityVal" style="font-size:14px">100</div></div>
         <div class="stat plate"><div class="lab">Baterai Senter</div><div class="barwrap"><div class="barfill" id="batteryFill"></div></div><div class="val" id="batteryVal" style="font-size:14px">100%</div></div>
         <div class="stat plate" id="targetStat"><div class="lab" id="targetLab">Target Malam Ini</div><div class="barwrap"><div class="barfill" id="targetFill"></div></div><div class="val" id="targetVal" style="font-size:14px">Rp0 / Rp150.000</div></div>
-        <div class="stat plate" style="pointer-events:auto;min-width:196px"><div class="lab">Suara</div>
+        <div class="stat plate" id="setPanel" style="pointer-events:auto;min-width:196px"><div class="lab">Suara</div>
           <div style="display:flex;gap:6px;align-items:center;margin-top:3px">
             <button id="btnMute" style="border:1px solid #2b3654;background:#1a2138;color:#eef1f6;border-radius:5px;font-weight:800;padding:4px 10px">MATIKAN</button>
             <input id="volSlider" type="range" min="0" max="100" value="80" style="width:74px;min-height:2rem" />
@@ -253,6 +288,7 @@
       <div id="joy"><div id="joyBase"></div><div id="joyKnob"></div></div>
       <div id="touch">
         <div class="trow">
+          <button class="tbtn" id="btnTake">AMBIL</button>
           <button class="tbtn warn" id="btnFlash">SENTER</button>
           <button class="tbtn" id="btnRun">LARI</button>
         </div>
@@ -294,7 +330,8 @@
           <tr><td><kbd>F</kbd></td><td>Senter nyala/mati — sorot hantu untuk mengusirnya; siang hari untuk mengecek pembeli/penumpang mencurigakan</td></tr>
           <tr><td><kbd>H</kbd></td><td>Panel bantuan ini</td></tr>
           <tr><td><kbd>P</kbd></td><td>Peta Kabupaten Jember (siang)</td></tr>
-          <tr><td>Joystick (HP)</td><td>Joystick kiri bawah untuk berjalan / gas &amp; belok kendaraan; tombol kanan: SENTER, LARI, dan MASAK / NAIK kendaraan &amp; interaksi</td></tr>
+          <tr><td>Joystick (HP)</td><td>Joystick kiri bawah untuk berjalan / gas &amp; belok kendaraan; tombol kanan: AMBIL (interaksi/ambil barang, sama seperti <kbd>E</kbd>), SENTER, LARI, dan MASAK / NAIK kendaraan</td></tr>
+          <tr><td>Tombol ⛶ &amp; MENU (HP)</td><td>Tombol ⛶ di pojok kanan atas = layar penuh (fullscreen, juga ada di PC). Di HP semua panel (suara, terang, peta, kredit, pilihan menu) tersembunyi di balik tombol <b>☰ MENU</b> — tekan untuk membuka</td></tr>
           <tr><td>Slider TERANG</td><td>Atur kecerahan siang &amp; malam di HUD atau layar judul — pilihanmu tersimpan otomatis</td></tr>
           <tr><td>Simpan progres</td><td>Otomatis tersimpan di perangkat ini — tombol LANJUTKAN di layar judul meneruskan permainan terakhir; tombol Hapus Save mengulang dari nol</td></tr>
           <tr><td colspan="2" style="color:#ffd94d;font-weight:800">— SIANG HARI —</td></tr>
@@ -1606,6 +1643,38 @@
       ["pointerup","pointercancel"].forEach(function(ev){ joy.addEventListener(ev, function(e){ if (pid === e.pointerId) reset(); }); });
     })();
     document.getElementById("btnAct").addEventListener("click", function(){ SND.unlock(); tryInteract(); });
+    document.getElementById("btnTake").addEventListener("click", function(){ SND.unlock(); tryInteract(); });
+    /* perangkat sentuh: tampilkan joystick analog (cadangan selain media query pointer: coarse) */
+    if ("ontouchstart" in window || (navigator.maxTouchPoints || 0) > 0) document.body.classList.add("touch");
+    /* tombol MENU (HP): semua panel (suara/terang/peta/kredit/pilihan menu) tersembunyi sampai ditekan */
+    var menuBtn = document.getElementById("menuBtn");
+    menuBtn.addEventListener("click", function(){
+      SND.unlock();
+      var open = document.body.classList.toggle("menu-open");
+      menuBtn.textContent = open ? "✕ TUTUP" : "☰ MENU";
+      sfx("click");
+    });
+    /* tombol fullscreen kecil di pojok kanan atas — PC & HP, masuk/keluar layar penuh */
+    var fsBtn = document.getElementById("fsBtn");
+    function fsState(){
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fsBtn.textContent = on ? "✕" : "⛶";
+      fsBtn.title = on ? "Keluar layar penuh" : "Layar penuh (fullscreen)";
+    }
+    fsBtn.addEventListener("click", function(){
+      SND.unlock();
+      if (document.fullscreenElement || document.webkitFullscreenElement){
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        var el = document.documentElement;
+        if (el.requestFullscreen){ var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(function(){}); }
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      }
+      setTimeout(fsState, 350);
+    });
+    document.addEventListener("fullscreenchange", fsState);
+    document.addEventListener("webkitfullscreenchange", fsState);
     document.getElementById("btnFlash").addEventListener("click", function(){ SND.unlock(); toggleFlash(); });
     document.getElementById("btnRun").addEventListener("click", function(){ sprintLatch = !sprintLatch; this.classList.toggle("held", sprintLatch); });
     document.querySelectorAll(".menubtn").forEach(function(b, i){ b.addEventListener("click", function(){ SND.unlock(); selectMenu(i); }); });
@@ -2253,6 +2322,24 @@
       { name: "Universitas Jember (UNEJ)", x: -352, z: -512, c: "#bfe0ff" },
       { name: "SPBU Jl. Gajah Mada Timur", x: 520, z: 54, c: "#ff7a4d" },
       { name: "SPBU Jl. Gajah Mada Barat", x: -520, z: 54, c: "#ff7a4d" },
+      { name: "SPBU Kampung (dekat rumah)", x: 44, z: -36, c: "#ff7a4d" },
+      { name: "SPBU Pasar Tanjung", x: -352, z: -140, c: "#ff7a4d" },
+      { name: "SPBU Stasiun", x: -124, z: -298, c: "#ff7a4d" },
+      { name: "SPBU Terminal", x: 296, z: 128, c: "#ff7a4d" },
+      { name: "SPBU Trunojoyo", x: 316, z: -232, c: "#ff7a4d" },
+      { name: "SPBU Loak", x: 224, z: 300, c: "#ff7a4d" },
+      { name: "SPBU Balung", x: 424, z: 588, c: "#ff7a4d" },
+      { name: "SPBU Ambulu", x: 424, z: 952, c: "#ff7a4d" },
+      { name: "SPBU Puger", x: -296, z: 952, c: "#ff7a4d" },
+      { name: "SPBU Kalisat", x: 664, z: -478, c: "#ff7a4d" },
+      { name: "SPBU Mayang", x: 1024, z: -478, c: "#ff7a4d" },
+      { name: "SPBU Tanggul", x: -664, z: -478, c: "#ff7a4d" },
+      { name: "SPBU Papuma", x: 296, z: 1828, c: "#ff7a4d" },
+      { name: "SPBU Banyuwangi", x: 1856, z: 100, c: "#ff7a4d" },
+      { name: "SPBU Lumajang", x: -1856, z: 100, c: "#ff7a4d" },
+      { name: "SPBU Bondowoso", x: -28, z: -1932, c: "#ff7a4d" },
+      { name: "SPBU Situbondo", x: 406, z: -1932, c: "#ff7a4d" },
+      { name: "SPBU Probolinggo", x: -1906, z: -476, c: "#ff7a4d" },
       { name: "Rest Area & Warung Kopi", x: -905, z: 58, c: "#ffe9a8" },
       { name: "Balung", x: 350, z: 620, c: "#a8e6b0" },
       { name: "Rambipuji", x: -80, z: 500, c: "#a8e6b0" },
@@ -2399,6 +2486,81 @@
       treeSpots.forEach(function(s){ if (Math.random() < 0.3) return;
         if (Math.abs(s[0] - MARKET_POS.x) < 48 && Math.abs(s[1] - MARKET_POS.z) < 36) return;
         tree(s[0], s[1], 1 + Math.random() * 0.7); });
+    })();
+    /* ---------------- bangunan pinggir jalan di SEMUA daerah ----------------
+       Rumah, ruko/toko, dan gedung kantor mengisi tepi jalan raya supaya jalanan
+       terasa hidup & ramai. Semua bangunan DITEPikan dengan jarak aman dari badan
+       jalan — koridor jalan selalu KOSONG dan bisa dilewati — dan melewati kawasan
+       khusus (alun-alun, pasar, stasiun, terminal, dealer, loak, SPBU, persimpangan). */
+    (function cityFill(){
+      var signCache = {};
+      function labelTex(label, bg){
+        var key = label + "|" + bg;
+        if (!signCache[key]) signCache[key] = signTexture([{ t: label, big: true }], bg, "#ffffff", 512, 128);
+        return signCache[key];
+      }
+      var officeTex = null;
+      function getOfficeTex(){
+        if (!officeTex) officeTex = ctex(256, 256, function(g){
+          g.fillStyle = "#5a6b80"; g.fillRect(0, 0, 256, 256);
+          for (var y = 14; y < 240; y += 34) for (var x = 14; x < 240; x += 30){
+            g.fillStyle = (x * 7 + y * 13) % 3 ? "#bfe0ff" : "#ffd98a"; g.fillRect(x, y, 20, 20);
+          }
+        });
+        return officeTex;
+      }
+      var SHOP_LABELS = [["TOKO KELONTONG", "#14532d"], ["WARUNG NASI", "#7a2d24"], ["APOTEK SEHAT", "#0b6e2f"], ["BENGKEL MOTOR", "#37474f"], ["TOKO HP & PULSA", "#20304f"], ["FOTOKOPI & ATK", "#4a2c14"], ["TOKO ROTI", "#8a5a1e"], ["LAUNDRY KILOAN", "#2e5f8a"], ["RM PADANG", "#8a1e1e"], ["TOKO BANGUNAN", "#5d4037"], ["SALON & PANGKAS", "#6a2d5a"], ["TOKO PAKAIAN", "#37474f"], ["WARUNG KOPI", "#4a2c14"], ["TOKO EMAS", "#7a5a10"], ["SERVIS AC & KULKAS", "#263238"]];
+      var OFFICE_LABELS = [["KANTOR KECAMATAN", "#20304f"], ["KANTOR KELURAHAN", "#20304f"], ["KANTOR POS", "#8a3a10"], ["BANK BRI UNIT", "#123a6e"], ["PUSKESMAS", "#0b6e2f"], ["KANTOR PLN", "#37474f"], ["DINAS PENDIDIKAN", "#20304f"], ["KANTOR URUSAN AGAMA", "#14532d"]];
+      var shopIdx = 0, offIdx = 0, fillCols = ["#c9a227", "#ddd6c4", "#b9c4b0", "#a8906a", "#d8c8a8", "#b56a4a", "#97a08a"];
+      function shopBld(x, z, ry, kind){
+        var grp = new THREE.Group();
+        var w, h, d = 6.5, wall;
+        if (kind === "kantor"){ w = 11 + Math.random() * 3; h = 8.5 + Math.random() * 3.5; wall = new THREE.MeshStandardMaterial({ map: getOfficeTex(), roughness: 0.85 }); }
+        else if (kind === "ruko"){ w = 7.5 + Math.random() * 1.5; h = 6.4; wall = mat(fillCols[Math.floor(Math.random() * fillCols.length)], 0.95); }
+        else { w = 8 + Math.random() * 2.5; h = 4.2 + Math.random() * 0.8; wall = mat(fillCols[Math.floor(Math.random() * fillCols.length)], 0.95); }
+        var walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wall);
+        walls.position.y = h / 2; walls.castShadow = false; walls.receiveShadow = true; grp.add(walls);
+        grp.add(box(w + 0.6, 0.28, d + 0.6, mat(0x4a3a30, 0.95), 0, h + 0.14, 0));
+        grp.add(box(1.1, 2.2, 0.1, mat(0x3a2a18, 0.9), 0, 1.1, d / 2 + 0.03));
+        var L = kind === "kantor" ? OFFICE_LABELS[offIdx++ % OFFICE_LABELS.length] : SHOP_LABELS[shopIdx++ % SHOP_LABELS.length];
+        var sg = signPlane(Math.min(w - 1.2, 7.5), 1.05, labelTex(L[0], L[1]));
+        sg.position.set(0, h - 1.05, d / 2 + 0.06); grp.add(sg);
+        grp.position.set(x, 0, z); grp.rotation.y = ry; scene.add(grp);
+        return grp;
+      }
+      function place(x, z, ry){
+        var r = Math.random();
+        if (r < 0.30){ var hh = house(x, z, ry, fillCols[Math.floor(Math.random() * fillCols.length)], Math.random() < 0.35, 0x6e3a2a, 7 + Math.random() * 2, 4 + Math.random(), 5); hh.traverse(function(o){ o.castShadow = false; }); }
+        else if (r < 0.44) shopBld(x, z, ry, "kantor");
+        else if (r < 0.62) shopBld(x, z, ry, "ruko");
+        else shopBld(x, z, ry, "toko");
+      }
+      function skipped(v, skips){ for (var i = 0; i < skips.length; i++) if (Math.abs(v - skips[i][0]) < skips[i][1]) return true; return false; }
+      function rowH(z, ry, skips){ // jalan membentang sumbu X, bangunan berderet di z tetap
+        for (var x = -1840; x <= 1840; x += 100){
+          if (Math.random() < 0.28 || skipped(x, skips)) continue;
+          place(x + (Math.random() * 10 - 5), z, ry);
+        }
+      }
+      function rowV(x, ry, skips, z0, z1){ // jalan membentang sumbu Z, bangunan berderet di x tetap
+        for (var z = z0; z <= z1; z += 100){
+          if (Math.random() < 0.28 || skipped(z, skips)) continue;
+          place(x, z + (Math.random() * 10 - 5), ry);
+        }
+      }
+      rowH(22, 0, [[0, 88], [-268, 28], [-80, 30], [350, 30]]);                                   // Jl. Gajah Mada — sisi utara
+      rowH(53, Math.PI, [[0, 88], [-268, 28], [-80, 30], [350, 30], [520, 32], [-520, 32], [186, 26]]); // Jl. Gajah Mada — sisi selatan
+      rowV(-64, -Math.PI / 2, [[0, 42], [40, 32], [-168, 24], [-322, 44], [-520, 30], [620, 30]], -1840, 1840); // Jl. PB Sudirman — sisi timur
+      rowV(334, Math.PI / 2, [[40, 32], [-330, 32], [-520, 30], [620, 30], [168, 64], [-268, 58]], -1840, 1840); // Jl. Trunojoyo — sisi barat
+      rowH(-504, Math.PI, [[-80, 32], [350, 32], [-268, 22]]);                                    // Jl. Sultan Agung — sisi selatan
+      rowH(598, 0, [[-80, 32], [350, 32], [186, 26]]);                                             // Jl. Raya Balung — sisi utara
+      rowV(198, -Math.PI / 2, [[40, 30], [330, 50], [620, 28]], 96, 560);                          // akses Pasar Loak — sisi timur
+      (function samanhudiRow(){ // Jl. Samanhudi — sisi selatan (luar kawasan pasar)
+        for (var x = -700; x <= 110; x += 100){
+          if (Math.random() < 0.28 || skipped(x, [[-268, 98], [-80, 26], [-450, 18]])) continue;
+          place(x, -152, Math.PI);
+        }
+      })();
     })();
     // papan penunjuk arah (nama & jarak asli)
     dirSign(30, 30, 0.5, [{ t: "BANYUWANGI 105 km →" }, { t: "← LUMAJANG 65 km" }, { t: "PASAR TANJUNG 2 km ↖" }]);
@@ -2566,7 +2728,16 @@
     var REFUEL_POINTS = [
       { x: 520, z: 70, name: "SPBU Jl. Gajah Mada Timur" }, { x: -520, z: 70, name: "SPBU Jl. Gajah Mada Barat" },
       { x: -905, z: 66, name: "Bensin eceran Rest Area" }, { x: TERMINAL_POS.x, z: TERMINAL_POS.z + 26, name: "Bensin eceran Terminal" },
-      { x: 1900, z: 104, name: "SPBU Banyuwangi" }, { x: -1900, z: 104, name: "SPBU Lumajang" }
+      { x: 44, z: -36, name: "SPBU Kampung Alun-Alun (dekat rumah)" },
+      { x: -352, z: -140, name: "SPBU Pasar Tanjung" }, { x: -124, z: -298, name: "SPBU Stasiun Jember" },
+      { x: 296, z: 128, name: "SPBU Terminal Tawang Alun" }, { x: 316, z: -232, name: "SPBU Trunojoyo (Dealer)" },
+      { x: 224, z: 300, name: "SPBU Tegal Besar (Pasar Loak)" },
+      { x: 424, z: 588, name: "SPBU Balung" }, { x: 424, z: 952, name: "SPBU Ambulu" }, { x: -296, z: 952, name: "SPBU Puger" },
+      { x: 664, z: -478, name: "SPBU Kalisat" }, { x: 1024, z: -478, name: "SPBU Mayang" }, { x: -664, z: -478, name: "SPBU Tanggul" },
+      { x: 296, z: 1828, name: "SPBU Pantai Papuma" },
+      { x: 1856, z: 100, name: "SPBU Banyuwangi" }, { x: -1856, z: 100, name: "SPBU Lumajang" },
+      { x: -28, z: -1932, name: "SPBU Bondowoso" }, { x: 406, z: -1932, name: "SPBU Situbondo" },
+      { x: -1906, z: -476, name: "SPBU Probolinggo" }
     ];
     function buildSPBU(x, z){
       var grp = new THREE.Group();
@@ -2579,6 +2750,25 @@
       nameSign(x, z + 9, 0, "SPBU", "Bensin • Solar • Istirahat");
     }
     buildSPBU(520, 70); buildSPBU(-520, 70);
+    /* SPBU di dekat rumah + di SETIAP tempat jauh — perjalanan jauh tidak kehabisan bensin di tengah jalan */
+    buildSPBU(44, -36);        // kampung Alun-Alun, dekat Rumah Chandra
+    buildSPBU(-352, -140);     // Pasar Tanjung
+    buildSPBU(-124, -298);     // Stasiun Jember
+    buildSPBU(296, 128);       // Terminal Tawang Alun
+    buildSPBU(316, -232);      // Jl. Trunojoyo / Dealer
+    buildSPBU(224, 300);       // Pasar Loak / Tegal Besar
+    buildSPBU(424, 588);       // Balung
+    buildSPBU(424, 952);       // Ambulu
+    buildSPBU(-296, 952);      // Puger
+    buildSPBU(664, -478);      // Kalisat
+    buildSPBU(1024, -478);     // Mayang
+    buildSPBU(-664, -478);     // Tanggul
+    buildSPBU(296, 1828);      // Pantai Papuma
+    buildSPBU(1856, 100);      // gerbang Banyuwangi
+    buildSPBU(-1856, 100);     // gerbang Lumajang
+    buildSPBU(-28, -1932);     // gerbang Bondowoso
+    buildSPBU(406, -1932);     // gerbang Situbondo
+    buildSPBU(-1906, -476);    // gerbang Probolinggo
     (function restArea(){
       var x = -905, z = 66;
       var w = house(x - 6, z + 6, Math.PI, "#d8c8a8", false, 0x6e3a2a, 8, 4, 5);
@@ -2673,9 +2863,11 @@
     ];
     function buildStation(name, x, main){
       var grp = new THREE.Group();
-      var plat = box(120, 0.5, 9, mat(0x8a8a90, 0.95), 0, 0.25, 14); grp.add(plat);
-      var bld = box(main ? 34 : 20, main ? 6.5 : 5, 8, mat(main ? 0xd8cfb8 : 0xcac2ae, 0.9), 0, 3.25, 17); grp.add(bld);
-      var roof = gableRoof(main ? 36 : 22, 10, 2, 0x7a3b26); roof.position.y = main ? 6.5 : 5; roof.rotation.y = Math.PI/2; grp.add(roof);
+      /* peron + gedung di sisi UTARA rel — TIDAK melintasi jalan raya yang memotong rel
+         (dulu peron/gedung di selatan rel menutup Jl. PB Sudirman di Stasiun Jember) */
+      var plat = box(120, 0.5, 9, mat(0x8a8a90, 0.95), 0, 0.25, 2); grp.add(plat);
+      var bld = box(main ? 34 : 20, main ? 6.5 : 5, 8, mat(main ? 0xd8cfb8 : 0xcac2ae, 0.9), 0, 3.25, -6); grp.add(bld);
+      var roof = gableRoof(main ? 36 : 22, 10, 2, 0x7a3b26); roof.position.y = main ? 6.5 : 5; roof.position.z = -6; roof.rotation.y = Math.PI/2; grp.add(roof);
       grp.position.set(x, 0, RAIL_Z - 8); scene.add(grp);
       nameSign(x, RAIL_Z + 9, 0, "STASIUN " + name.toUpperCase(), main ? "KAI • Loket & Peron" : "KAI");
       boardSign(x - 42, RAIL_Z + 6, 0, 5.5, 2.2, 3.6, signTexture([{ t: "LOKET TIKET", big: true }], "#20304f", "#ffffff"));
@@ -2713,8 +2905,8 @@
       var grp = new THREE.Group();
       var slab = new THREE.Mesh(new THREE.PlaneGeometry(main ? 90 : 60, main ? 70 : 46), mat(0x7d7d84, 1));
       slab.rotation.x = -Math.PI/2; slab.position.y = 0.03; grp.add(slab);
-      grp.add(box(main ? 30 : 18, 5.5, 7, mat(0xd8cfb8, 0.9), 0, 2.75, -14));
-      var roof = gableRoof(main ? 32 : 20, 9, 1.8, 0x5d6e8a); roof.position.y = 5.5; roof.rotation.y = Math.PI/2; grp.add(roof);
+      grp.add(box(main ? 30 : 18, 5.5, 7, mat(0xd8cfb8, 0.9), main ? 24 : 20, 2.75, -14));
+      var roof = gableRoof(main ? 32 : 20, 9, 1.8, 0x5d6e8a); roof.position.y = 5.5; roof.position.x = main ? 24 : 20; roof.rotation.y = Math.PI/2; grp.add(roof);
       grp.position.set(x, 0, z); scene.add(grp);
       nameSign(x - 16, z + (main ? 30 : 20), 0, "TERMINAL " + name.toUpperCase(), main ? "Tawang Alun • Bus Antar Kota" : "Bus Antar Kota");
       boardSign(x + 14, z + 16, 0, 5.5, 2.2, 3.6, signTexture([{ t: "LOKET TIKET", big: true }], "#20304f", "#ffffff"));
@@ -2752,7 +2944,7 @@
       var x = DEALER_POS.x, z = DEALER_POS.z;
       var slab = new THREE.Mesh(new THREE.PlaneGeometry(64, 48), mat(0x8f8f96, 1));
       slab.rotation.x = -Math.PI/2; slab.position.set(x, 0.03, z); slab.receiveShadow = true; scene.add(slab);
-      var show = new THREE.Group(); show.position.set(x, 0, z - 14); scene.add(show);
+      var show = new THREE.Group(); show.position.set(x + 9, 0, z - 14); scene.add(show);
       show.add(box(46, 6.5, 9, mat(0xd8d2c2, 0.7), 0, 3.25, 0));
       var glass = new THREE.Mesh(new THREE.BoxGeometry(44, 3.6, 0.15), new THREE.MeshStandardMaterial({ color: 0xbfe0e8, transparent: true, opacity: 0.3, roughness: 0.1 }));
       glass.position.set(0, 2.2, 4.6); show.add(glass);
@@ -2760,9 +2952,9 @@
       nameSign(x, z - 26, 0, "DEALER MOBIL SUMBER REJEKI", "Mobil Bekas Berkualitas • Jl. Trunojoyo, Jember");
       DEALER_CARS.forEach(function(c, i){
         var cm = buildCar(c.color);
-        cm.position.set(x - 21 + i * 13.5, 0, z + 6); cm.rotation.y = Math.PI + (i % 2 ? 0.14 : -0.1);
+        cm.position.set(x - 12 + i * 13.5, 0, z + 6); cm.rotation.y = Math.PI + (i % 2 ? 0.14 : -0.1);
         dealerCarMeshes.push(cm);
-        boardSign(x - 21 + i * 13.5, z + 11.5, 0, 4.6, 1.7, 2.6,
+        boardSign(x - 12 + i * 13.5, z + 11.5, 0, 4.6, 1.7, 2.6,
           signTexture([{ t: c.name, big: true }, { t: rp(c.price) }], "#20304f", "#ffd94d", 512, 192));
       });
     })();
@@ -2780,7 +2972,8 @@
       slab.rotation.x = -Math.PI/2; slab.position.set(LOAK_POS.x, 0.03, LOAK_POS.z); slab.receiveShadow = true; scene.add(slab);
       nameSign(LOAK_POS.x - 4, LOAK_POS.z - 24, 0.1, "PASAR LOAK", "Jual-Beli Barang Bekas • Tegal Besar");
       for (var i = 0; i < 6; i++){
-        var gx = LOAK_POS.x - 20 + (i % 3) * 20, gz = LOAK_POS.z + (i < 3 ? -10 : 12);
+        /* dua kolom di kiri-kanan jalan akses — jalan tengah (x = LOAK_POS.x) HARUS kosong bisa dilewati */
+        var gx = LOAK_POS.x + (i % 2 ? 23 : -23), gz = LOAK_POS.z - 13 + Math.floor(i / 2) * 13;
         var grp = new THREE.Group();
         grp.add(box(4.4, 0.12, 2, woodMat, 0, 0.9, 0));
         [[-2.1, -0.9], [2.1, -0.9], [-2.1, 0.9], [2.1, 0.9]].forEach(function(p){ grp.add(box(0.09, 2.3, 0.09, woodMat, p[0], 1.15, p[1])); });
