@@ -1162,15 +1162,24 @@
        dibundel di assets/sfx/). Tidak ada suara sintesis.
        ============================================================ */
     var SND = {
-      vol: 0.8, muted: false, unlocked: false, loops: {},
+      vol: 0.8, muted: false, unlocked: false, loops: {}, active: {},
       path: function(n){ return "assets/sfx/" + n + ".mp3"; },
       play: function(name, vol, rate){
         if (!this.unlocked || this.muted) return;
+        // anti-tumpuk: suara yang sama TIDAK diputar ulang selagi masih berbunyi —
+        // satu kejadian = satu suara, tidak pernah menumpuk di atas dirinya sendiri
+        var cur = this.active[name];
+        if (cur && !cur.ended && !cur.paused) return;
         try {
           var a = new Audio(this.path(name));
           a.volume = Math.max(0, Math.min(1, (vol == null ? 0.7 : vol) * this.vol));
           if (rate) a.playbackRate = rate;
-          var p = a.play(); if (p && p.catch) p.catch(function(){});
+          this.active[name] = a;
+          var self = this;
+          var done = function(){ if (self.active[name] === a) delete self.active[name]; };
+          a.addEventListener("ended", done);
+          a.addEventListener("error", done);
+          var p = a.play(); if (p && p.catch) p.catch(done);
         } catch(e){}
       },
       loop: function(name, vol){
@@ -1182,6 +1191,19 @@
         return a;
       },
       setLoop: function(name, vol){ var a = this.loops[name]; if (a) a.dataset.target = vol; },
+      // hentikan loop SEKETIKA (bukan fade pelan): target 0 + pause + volume 0
+      stopLoop: function(name){
+        var a = this.loops[name]; if (!a) return;
+        a.dataset.target = 0; a.volume = 0;
+        try { a.pause(); a.currentTime = 0; } catch(e){}
+      },
+      // semua suara hantu yang ber-loop — wajib mati total begitu hantunya pergi /
+      // malam berakhir / pindah fase, supaya tidak ada suara hantu nyangkut selamanya
+      stopGhostLoops: function(){
+        this.stopLoop("heartbeat");
+        this.stopLoop("genderuwo-growl");
+        this.stopLoop("ambience-drone");
+      },
       unlock: function(){
         if (this.unlocked) return; this.unlocked = true;
         this.loop("music-opening", 0.5); this.setLoop("music-opening", 0.5);
@@ -1198,7 +1220,17 @@
       tick: function(){
         for (var k in this.loops){ var a = this.loops[k];
           var target = this.muted ? 0 : parseFloat(a.dataset.target || 0) * this.vol;
-          a.volume += (target - a.volume) * 0.06;
+          // turun CEPAT (suara berhenti nyaris seketika saat target 0), naik perlahan
+          var f = target < a.volume ? 0.45 : 0.06;
+          a.volume += (target - a.volume) * f;
+          if (target === 0 && a.volume < 0.004){
+            // sudah senyap & memang diminta berhenti: pause total, jangan berputar diam-diam
+            a.volume = 0;
+            if (!a.paused){ try { a.pause(); a.currentTime = 0; } catch(e){} }
+          } else if (target > 0 && a.paused && this.unlocked && !this.muted){
+            // loop yang tadi dihentikan total (mis. suara hantu) hidup lagi hanya bila targetnya naik lagi
+            var p = a.play(); if (p && p.catch) p.catch(function(){});
+          }
         }
       }
     };
@@ -1216,7 +1248,9 @@
     var GHOST_ARRIVE_SFX = { kunti: "kunti-arrive", pocong: "pocong-arrive", genderuwo: "genderuwo-arrive", sundel: "sundel-arrive" };
     function ghostArriveSound(type){
       SND.play("warn-sting", .55);                       // peringatan umum: sting disonan
-      setTimeout(function(){ SND.play(GHOST_ARRIVE_SFX[type] || "warn-sting", .85); }, 750); // suara khas tiap hantu
+      var ph = G.phase;
+      // suara khas hantu hanya berbunyi bila fase belum berganti (malam belum berakhir / belum pindah siang)
+      setTimeout(function(){ if (G.phase === ph) SND.play(GHOST_ARRIVE_SFX[type] || "warn-sting", .85); }, 750);
     }
 
     /* ---------------- senter ---------------- */
@@ -1291,7 +1325,9 @@
       var mesh = makeTuyul(); mesh.position.copy(sp); scene.add(mesh);
       tuyul = { mesh: mesh, state: "sneak", stealT: 0, fear: 0, phase: 0, giggleT: 0 };
       SND.play("warn-sting", .4);
-      setTimeout(function(){ SND.play("tuyul-giggle", .8); }, 700);
+      var t0 = tuyul;
+      // cekikikan tunda hanya berbunyi bila tuyul yang sama masih ada & masih malam
+      setTimeout(function(){ if (tuyul === t0 && G.phase === "night") SND.play("tuyul-giggle", .8); }, 700);
       toast("Cekikikan kecil terdengar… ada Tuyul mengincar gerobakmu!", "bad", 2600);
     }
     function removeTuyul(){
@@ -1561,6 +1597,7 @@
       document.getElementById("cookWrap").classList.remove("on");
       SND.setLoop("masak-frying-pan", 0); SND.setLoop("masak-kettle-boiling", 0);
       SND.setLoop("music-opening", 0.18);
+      SND.stopGhostLoops(); // mulai malam dari keadaan senyap — loop hantu naik lagi hanya saat hantu benar-benar dekat
       G.state = "playing"; G.started = true;
       updateTray();
       toast("Malam " + n + (G.endless ? " (Tanpa Akhir)" : "") + " — target " + rp(targetTonight()) + ". Selamat jualan!", "good", 3200);
@@ -1568,6 +1605,7 @@
     function endNight(){
       G.state = "ended"; G.flashOn = false;
       SND.setLoop("masak-frying-pan", 0); SND.setLoop("masak-kettle-boiling", 0);
+      SND.stopGhostLoops(); // malam selesai: detak jantung, geraman & drone hantu mati seketika, tidak ikut ke layar ringkasan
       var success = G.tonight >= targetTonight();
       G.lastSuccess = success;
       if (success){
@@ -1883,9 +1921,13 @@
       var nearestGhost = 1e9, hasGenderuwo = false;
       ents.forEach(function(ent){
         if (ent.kind !== "ghost") return;
+        // hantu yang sudah kabur/terusir (flee) atau pergi (leave) TIDAK dihitung:
+        // detak jantung & geramannya harus berhenti seketika saat ia terusir
+        if (ent.state === "flee" || ent.state === "leave") return;
         var d = distToPlayer(ent.mesh.position);
         if (d < nearestGhost) nearestGhost = d;
-        if (ent.ghostType === "genderuwo" && ent.mesh.position.length() < 16) hasGenderuwo = true;
+        // geraman mengikuti jarak ke PEMAIN (bukan ke gerobak): pemain menjauh = geraman berhenti
+        if (ent.ghostType === "genderuwo" && d < 12) hasGenderuwo = true;
       });
       if (nearestGhost < 5){
         var drain = (5 - nearestGhost) * 0.85;
@@ -2894,6 +2936,7 @@
       document.getElementById("btnAct").textContent = "INTERAKSI (E)";
       SND.setLoop("music-opening", 0.1); SND.setLoop("ambience-night", 0.05);
       SND.setLoop("bicara-restaurant-crowd", 0);
+      SND.stopGhostLoops(); // siang hari: tidak boleh ada sisa suara hantu dari malam
       gojekSpawnT = 12; salesSpawnT = 10; estehSpawnT = 8; loakBuyerT = 12;
       MARKET_STALLS.forEach(function(s){ s.bought = false; });
       G.state = "day"; G.started = true;
@@ -2924,6 +2967,7 @@
     function endDay(){
       if (G.aboard) alightTransit(); // jangan sampai hari tidak pernah berakhir saat masih di kereta/bus
       G.state = "ended"; G.flashOn = false;
+      SND.stopGhostLoops();
       setObjective(null);
       var d = G.dayStats || { gojek: 0, sales: 0, loak: 0, esteh: 0 };
       document.getElementById("daySub").textContent = "Hari ke-" + G.pendingNight + " selesai — jam 17:30";
