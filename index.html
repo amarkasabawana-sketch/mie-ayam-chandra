@@ -19,7 +19,14 @@
       #hud.on { display: block; }
       .plate { background: rgba(8,10,20,.78); border: 1px solid rgba(140,170,255,.22); border-radius: 6px; backdrop-filter: blur(2px); }
       #topbar { position: absolute; top: 8px; left: 8px; right: 58px; display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
-      .stat { padding: 6px 12px; min-width: 108px; }
+      .stat { padding: 6px 12px; min-width: 108px; position: relative; }
+      /* tombol × kecil penempel di ujung tiap info bar atas — sembunyikan info itu saja */
+      .hideStat { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; min-height: 16px; border-radius: 50%; border: 1px solid rgba(140,170,255,.4); background: rgba(20,26,44,.92); color: #9fb4d8; font-size: 10px; font-weight: 900; line-height: 1; padding: 0 0 1px; pointer-events: auto; z-index: 2; }
+      .hideStat:active { background: rgba(90,30,24,.95); color: #ffb3ab; }
+      /* info yang disembunyikan: isinya hilang, TOMBOLNYA TETAP di tempat yang sama sebagai chip kecil (+) untuk menampilkan lagi */
+      .stat.info-hidden { min-width: 28px; min-height: 28px; padding: 6px; }
+      .stat.info-hidden > *:not(.hideStat) { display: none !important; }
+      #targetStat.info-hidden { flex: 0 0 auto; min-width: 28px; }
       .stat .lab { font-size: 10px; letter-spacing: .12em; color: #9fb4d8; text-transform: uppercase; }
       .stat .val { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
       #moneyVal { color: #ffd94d; }
@@ -116,6 +123,23 @@
       #fsBtn:active { background: rgba(70,90,140,.9); }
       /* ---------- tombol MENU (khusus HP): semua panel tersembunyi di baliknya) ---------- */
       #menuBtn { display: none; pointer-events: auto; border: 1px solid rgba(255,217,77,.55); background: rgba(46,38,8,.92); color: #ffd94d; border-radius: 6px; font-weight: 900; font-size: 13px; padding: 6px 12px; letter-spacing: .04em; }
+      /* ---------- tombol ⋮ (semua menu berhenti dalam SATU tombol, pojok kanan atas) ---------- */
+      #moreBtn { position: absolute; top: 126px; right: 8px; pointer-events: auto; width: 44px; height: 44px; min-height: 44px; border-radius: 50%; font-size: 23px; font-weight: 900; line-height: 1; padding: 0 0 6px; border: 1px solid rgba(255,217,77,.6); background: rgba(46,38,8,.94); color: #ffd94d; }
+      #moreBtn:active { background: rgba(90,74,16,.95); }
+      /* ---------- menu jeda KECIL (Lanjutkan / Berhenti / Keluar) ---------- */
+      #pauseSaveInfo { margin-top: 10px; font-size: 12.5px; color: #9fd8bb; background: rgba(20,50,35,.35); border: 1px solid #2b5443; border-radius: 7px; padding: 8px 10px; line-height: 1.45; display: none; }
+      .pauseLinks { display: flex; gap: 6px; margin-top: 10px; }
+      .pauseLinks button { flex: 1; pointer-events: auto; border: 1px solid #2b3654; background: #1a2138; color: #9fb4d8; border-radius: 6px; font-weight: 700; font-size: 12px; padding: 7px 4px; min-height: 2rem; }
+      /* panel pengaturan lama di bar atas DISEMBUNYIKAN — semua pengaturannya pindah ke menu ⋮ supaya layar main bersih.
+         Elemennya TIDAK dihapus (kode lama tetap menemukannya), hanya tidak tampil. */
+      #setPanel { display: none !important; }
+      /* baris pengatur di dalam menu ⋮: kecerahan & volume */
+      .pauseSec { font-size: 11px; letter-spacing: .1em; color: #9fb4d8; margin: 12px 0 2px; }
+      .setRow { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: #9fb4d8; }
+      .setRow .lab2 { min-width: 62px; letter-spacing: .04em; }
+      .setRow input[type="range"] { flex: 1; min-height: 2rem; min-width: 0; }
+      .setRow .val2 { color: #bfe0ff; font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
+      #btnMute2 { pointer-events: auto; border: 1px solid #2b3654; background: #1a2138; color: #eef1f6; border-radius: 5px; font-weight: 800; font-size: 11px; padding: 5px 9px; min-height: 2rem; white-space: nowrap; }
       #saveInfo { margin-top: 10px; font-size: 13px; color: #9fd8bb; background: rgba(20,50,35,.35); border: 1px solid #2b5443; border-radius: 7px; padding: 8px 12px; line-height: 1.45; }
 
       /* ---------- overlays ---------- */
@@ -255,12 +279,12 @@
     <div id="hud">
       <div id="topbar">
         <button id="menuBtn" title="Buka/tutup semua menu">☰ MENU</button>
-        <div class="stat plate"><div class="lab">Uang</div><div class="val" id="moneyVal">Rp0</div></div>
-        <div class="stat plate"><div class="lab">Jam • <span id="phaseVal">Malam</span> <span id="nightVal">1</span></div><div class="val" id="clockVal">19:00</div></div>
-        <div class="stat plate" id="fuelStat"><div class="lab">Bensin Kendaraan</div><div class="barwrap"><div class="barfill" id="fuelFill" style="background:#ff7a4d"></div></div><div class="val" id="fuelVal" style="font-size:14px">100%</div></div>
-        <div class="stat plate"><div class="lab">Kewarasan</div><div class="barwrap"><div class="barfill" id="sanityFill"></div></div><div class="val" id="sanityVal" style="font-size:14px">100</div></div>
-        <div class="stat plate"><div class="lab">Baterai Senter</div><div class="barwrap"><div class="barfill" id="batteryFill"></div></div><div class="val" id="batteryVal" style="font-size:14px">100%</div></div>
-        <div class="stat plate" id="targetStat"><div class="lab" id="targetLab">Target Malam Ini</div><div class="barwrap"><div class="barfill" id="targetFill"></div></div><div class="val" id="targetVal" style="font-size:14px">Rp0 / Rp150.000</div></div>
+        <div class="stat plate" id="statMoney"><div class="lab">Uang</div><div class="val" id="moneyVal">Rp0</div><button class="hideStat" data-hide="statMoney" title="Sembunyikan keterangan uang">×</button></div>
+        <div class="stat plate" id="statClock"><div class="lab">Jam • <span id="phaseVal">Malam</span> <span id="nightVal">1</span></div><div class="val" id="clockVal">19:00</div><button class="hideStat" data-hide="statClock" title="Sembunyikan keterangan jam">×</button></div>
+        <div class="stat plate" id="fuelStat"><div class="lab">Bensin Kendaraan</div><div class="barwrap"><div class="barfill" id="fuelFill" style="background:#ff7a4d"></div></div><div class="val" id="fuelVal" style="font-size:14px">100%</div><button class="hideStat" data-hide="fuelStat" title="Sembunyikan keterangan bensin">×</button></div>
+        <div class="stat plate" id="statSanity"><div class="lab">Kewarasan</div><div class="barwrap"><div class="barfill" id="sanityFill"></div></div><div class="val" id="sanityVal" style="font-size:14px">100</div><button class="hideStat" data-hide="statSanity" title="Sembunyikan keterangan kewarasan / kesehatan">×</button></div>
+        <div class="stat plate" id="statBattery"><div class="lab">Baterai Senter</div><div class="barwrap"><div class="barfill" id="batteryFill"></div></div><div class="val" id="batteryVal" style="font-size:14px">100%</div><button class="hideStat" data-hide="statBattery" title="Sembunyikan keterangan baterai senter">×</button></div>
+        <div class="stat plate" id="targetStat"><div class="lab" id="targetLab">Target Malam Ini</div><div class="barwrap"><div class="barfill" id="targetFill"></div></div><div class="val" id="targetVal" style="font-size:14px">Rp0 / Rp150.000</div><button class="hideStat" data-hide="targetStat" title="Sembunyikan keterangan target / penghasilan">×</button></div>
         <div class="stat plate" id="setPanel" style="pointer-events:auto;min-width:196px"><div class="lab">Suara</div>
           <div style="display:flex;gap:6px;align-items:center;margin-top:3px">
             <button id="btnMute" style="border:1px solid #2b3654;background:#1a2138;color:#eef1f6;border-radius:5px;font-weight:800;padding:4px 10px">MATIKAN</button>
@@ -277,6 +301,7 @@
         </div>
       </div>
       <button id="helpBtn" title="Bantuan (H)">?</button>
+      <button id="moreBtn" title="Menu — Lanjutkan, Berhenti (simpan otomatis), Keluar">⋮</button>
       <div id="objective" class="plate"></div>
       <div id="navArrow">▲</div>
       <div id="toast" class="plate"></div>
@@ -318,7 +343,7 @@
         <div class="warnbox">
           <p><b>Tidak semua pelanggan itu manusia.</b> Pocong (melompat), Kuntilanak (melayang, kepala miring), Genderuwo (raksasa berbulu, mata merah — kehadirannya membuat lampu berkedip), dan Sundel Bolong (punggungnya bolong) ikut antre dan pesan menu aneh berwarna merah. <b>JANGAN sajikan ke mereka</b> — usir dengan sorot senter (<kbd>F</kbd>) sampai kabur. Setiap hantu punya <b>suara kedatangan yang berbeda</b> — dengarkan baik-baik. Dan hati-hati <b>Tuyul</b>: bocah botak pucat yang tidak ikut antre, tapi menyelinap ke gerobak dan <b>mencuri uangmu</b> — usir dengan mendekatinya atau menyorotnya.</p>
         </div>
-        <p class="pcctrl" style="font-size:13.5px;color:#8fa2c4">Kontrol PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> jalan • tahan mouse + geser untuk memutar kamera • <kbd>Shift</kbd> lari • <kbd>H</kbd> bantuan. Di HP tersedia joystick + tombol layar. Progres tersimpan OTOMATIS — ada tombol LANJUTKAN &amp; hapus save. Musik opening: “Piano Horror” (Mixkit, lisensi gratis).</p>
+        <p class="pcctrl" style="font-size:13.5px;color:#8fa2c4">Kontrol PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> jalan • tahan mouse + geser untuk memutar kamera • <kbd>Shift</kbd> lari • <kbd>H</kbd> bantuan. Di HP tersedia joystick + tombol layar. Progres tersimpan OTOMATIS — ada tombol LANJUTKAN &amp; hapus save. Tombol <b>⋮</b> di kanan atas saat main membuka menu berhenti (Lanjutkan / Berhenti — simpan otomatis / Keluar). Musik opening: “Piano Horror” (Mixkit, lisensi gratis).</p>
         <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><span style="font-size:11px;letter-spacing:.12em;color:#9fb4d8">KECERAHAN</span><input class="brightSlider" type="range" min="70" max="160" value="115" style="flex:1;min-height:2rem"><span style="font-size:11px;color:#bfe0ff">untuk siang &amp; malam</span></div>
         <button class="bigbtn" id="btnStart">MULAI JUALAN — MALAM 1</button>
         <button class="bigbtn" id="btnContinue" style="display:none;background:#57e6a9;color:#0c2417">LANJUTKAN — <span id="contInfo"></span></button>
@@ -343,9 +368,11 @@
           <tr><td><kbd>P</kbd></td><td>Peta Kabupaten Jember (siang)</td></tr>
           <tr><td>Joystick (HP)</td><td>Joystick kiri bawah untuk berjalan / gas &amp; belok kendaraan; tombol kanan: AMBIL (interaksi/ambil barang, sama seperti <kbd>E</kbd>), SENTER, LARI, dan MASAK / NAIK kendaraan</td></tr>
           <tr><td>Tombol ⛶ &amp; MENU (HP)</td><td>Tombol ⛶ di pojok kanan atas = layar penuh (fullscreen, juga ada di PC). Di HP semua panel (suara, terang, peta, kredit, pilihan menu) tersembunyi di balik tombol <b>☰ MENU</b> — tekan untuk membuka</td></tr>
-          <tr><td>Slider TERANG</td><td>Atur kecerahan siang &amp; malam di HUD atau layar judul — pilihanmu tersimpan otomatis</td></tr>
+          <tr><td>Slider TERANG</td><td>Atur kecerahan siang &amp; malam di menu ⋮ (tombol kanan atas) atau layar judul — pilihanmu tersimpan otomatis</td></tr>
           <tr><td>Pengaturan → Kualitas Grafis</td><td>Tombol PENGATURAN di layar judul (atau tombol Pengaturan di panel suara saat main): pilih <b>Ringan</b> kalau game patah-patah, <b>Sedang</b> di tengah-tengah, atau <b>Tinggi</b> untuk tampilan bawaan paling tajam. Langsung diterapkan &amp; tersimpan</td></tr>
           <tr><td>Simpan progres</td><td>Otomatis tersimpan di perangkat ini — tombol LANJUTKAN di layar judul meneruskan permainan terakhir; tombol Hapus Save mengulang dari nol</td></tr>
+          <tr><td>Tombol ⋮ (kanan atas)</td><td>Menu kecil untuk berhenti main: <b>Lanjutkan</b> (kembali main), <b>Berhenti</b> (simpan otomatis, permainan berhenti dengan aman), <b>Keluar</b> (ke menu utama, progres tersimpan otomatis dulu). Bisa juga dibuka dengan <kbd>Esc</kbd>. Semua pengaturan layar &amp; suara (kecerahan, volume, bisu, kualitas grafis, peta) juga dikumpulkan di menu ini supaya layar permainan bersih</td></tr>
+          <tr><td>Tombol × pada info</td><td>Tiap keterangan di bar atas (uang, jam, bensin, kewarasan, baterai, target) punya tombol kecil sendiri di ujung tulisannya, terpisah dari menu ⋮ — tekan (×) untuk menyembunyikan info itu saja supaya layar bersih; tombolnya tetap di tempat yang sama dan berubah jadi +, tekan lagi untuk menampilkan info kembali</td></tr>
           <tr><td colspan="2" style="color:#ffd94d;font-weight:800">— SIANG HARI —</td></tr>
           <tr><td><kbd>E</kbd></td><td>Interaksi: naik/turun motor &amp; mobil, beli di lapak, ambil jaket Gojek, layani pembeli, beli tiket, naik kereta/bus</td></tr>
           <tr><td><kbd>W</kbd><kbd>S</kbd></td><td>Gas / rem &amp; mundur saat mengendarai kendaraan</td></tr>
@@ -355,6 +382,28 @@
         <p><b>Alur satu hari:</b> Malam jualan mie (19:00–03:00) → pagi belanja ke Pasar Tanjung naik motor → pulang &amp; masak persiapan → siang kerja bebas (Gojek antar kota / sales mobil / jual-beli loak / jualan es teh) atau jalan-jalan naik kereta &amp; bus → sore pulang, malam jualan lagi. Uang tabungan dipakai bersama untuk semua kebutuhan — termasuk, kalau sudah cukup, membeli mobil di dealer…</p>
         <p>Masak memakan ±2 detik per mangkuk; nampan menampung maks 3 mangkuk. Baterai senter terkuras saat menyala dan terisi lagi perlahan saat mati (lebih cepat di dekat gerobak). Kewarasan turun saat hantu dekat atau menyerang; kewarasan 0 = pingsan dan uangmu dipotong 20%.</p>
         <button class="bigbtn" id="btnHelpClose">KEMBALI MAIN</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="pauseScr">
+      <div class="panel" style="max-width:330px;padding:18px">
+        <div class="sub">Jeda — permainan berhenti</div>
+        <h2 style="font-size:20px">Menu</h2>
+        <p id="pauseMeta" style="font-size:12.5px;color:#9fb4d8;margin:2px 0 4px"></p>
+        <button class="jobbtn" id="btnResume">▶ Lanjutkan<small>Kembali ke permainan dari titik ini</small></button>
+        <button class="jobbtn" id="btnSaveStop">⏸ Berhenti<small>Simpan otomatis — permainan berhenti di sini dengan aman</small></button>
+        <button class="jobbtn" id="btnQuitTitle">Keluar<small>Ke menu utama — progres tersimpan otomatis dulu</small></button>
+        <div id="pauseSaveInfo"></div>
+        <div class="pauseLinks">
+          <button id="btnPauseSettings">Pengaturan</button>
+          <button id="btnPauseMap">Peta</button>
+          <button id="btnPauseHelp">Bantuan</button>
+          <button id="btnPauseCredits">Kredit</button>
+        </div>
+        <p class="pauseSec">PENGATURAN LAYAR &amp; SUARA</p>
+        <div class="setRow"><span class="lab2">Kecerahan</span><input class="brightSlider" id="brightSliderPause" type="range" min="70" max="160" value="115" /><span class="val2" id="brightVal2">115%</span></div>
+        <div class="setRow"><span class="lab2">Volume</span><input id="volSlider2" type="range" min="0" max="100" value="80" /><button id="btnMute2">MATIKAN</button></div>
+        <p style="font-size:11.5px;color:#8fa2c4;margin:8px 0 0">Setelah Keluar, tekan <b>LANJUTKAN</b> di layar judul untuk meneruskan. Tombol ⋮ atau <kbd>Esc</kbd> membuka / menutup menu ini.</p>
       </div>
     </div>
 
@@ -1742,6 +1791,136 @@
     document.getElementById("btnSettings").addEventListener("click", function(){ SND.unlock(); openSettings(); });
     document.getElementById("btnSettings2").addEventListener("click", function(){ SND.unlock(); openSettings(); });
     document.getElementById("btnSetClose").addEventListener("click", function(){ setScr.classList.remove("on"); sfx("click"); });
+
+    /* ---------------- MENU KECIL ⋮ — LANJUTKAN / BERHENTI (SIMPAN OTOMATIS) / KELUAR ----------------
+       Semua menu berhenti dikumpulkan dalam SATU tombol ⋮ di pojok kanan atas
+       (di dalam HUD, hanya tampil saat main). Menekannya membuka menu jeda
+       KECIL: permainan berhenti total (update() melewati state "paused" —
+       jam, pelanggan & hantu ikut berhenti) dan progres langsung disimpan
+       otomatis. Pilihan di dalamnya hanya tiga: Lanjutkan, Berhenti
+       (simpan otomatis), Keluar ke menu utama. */
+    var pauseScr = document.getElementById("pauseScr");
+    var pausePrevState = "playing";
+    function pauseSummary(){
+      var fase = G.phase === "day" ? ("Siang — menuju Malam " + (G.pendingNight || G.night)) : ("Malam " + G.night);
+      return fase + " • Uang " + rp(moneyAvail());
+    }
+    function openPause(){
+      if (G.state !== "playing" && G.state !== "day") return;
+      if (DLG.active || G.panelOpen || CS.active) return;
+      if (mapScr.classList.contains("on") || panelScr.classList.contains("on") || setScr.classList.contains("on") || creditScr.classList.contains("on") || helpScr.classList.contains("on")) return;
+      pausePrevState = G.state;
+      G.state = "paused";
+      document.getElementById("pauseMeta").textContent = pauseSummary();
+      document.getElementById("pauseSaveInfo").style.display = "none";
+      // samakan pengatur di menu ⋮ dengan keadaan sekarang (kecerahan, volume, bisu)
+      document.getElementById("volSlider2").value = Math.round(SND.vol * 100);
+      document.getElementById("btnMute2").textContent = SND.muted ? "NYALAKAN" : "MATIKAN";
+      document.getElementById("brightVal2").textContent = Math.round(G.bright * 100) + "%";
+      pauseScr.classList.add("on");
+      saveGame(); // membuka menu berhenti = progres langsung tersimpan otomatis
+      sfx("click");
+    }
+    function resumeGame(){
+      if (G.state !== "paused") return;
+      pauseScr.classList.remove("on");
+      G.state = pausePrevState;
+      sfx("click");
+    }
+    function saveAndStop(){
+      if (G.state !== "paused") return;
+      saveGame();
+      var psi = document.getElementById("pauseSaveInfo");
+      psi.style.display = "";
+      psi.innerHTML = "<b>Tersimpan otomatis ✓</b> — " + pauseSummary() + ". Permainan sudah berhenti dengan aman. Tekan <b>Keluar</b> untuk ke menu utama, atau <b>Lanjutkan</b> kalau mau main lagi.";
+      sfx("click");
+    }
+    function quitToTitle(){
+      if (G.state !== "paused") return;
+      saveGame(); // keluar pun simpan otomatis dulu (state masih "paused", belum "menu")
+      pauseScr.classList.remove("on");
+      closePanel(); closeMap();
+      if (DLG.active) endDialogue();
+      ents.slice().forEach(function(e){ removeEnt(e); });
+      removeTuyul();
+      G.flashOn = false; G.cooking = null;
+      document.getElementById("cookWrap").classList.remove("on");
+      document.getElementById("objective").classList.remove("on");
+      document.getElementById("navArrow").classList.remove("on");
+      setPrompt(null);
+      SND.stopGhostLoops();
+      SND.setLoop("masak-frying-pan", 0); SND.setLoop("masak-kettle-boiling", 0);
+      SND.stopLoop("motor-engine");
+      rainAudio(false); rainPts.visible = false;
+      document.getElementById("hud").classList.remove("on");
+      document.body.classList.remove("menu-open");
+      G.state = "menu";
+      refreshTitleSave(); // tombol LANJUTKAN di layar judul langsung menampilkan simpanan ini
+      startScr.classList.add("on");
+      SND.setLoop("music-opening", 0.5);
+      sfx("click");
+    }
+    /* ---------------- SEMBUNYIKAN INFO LAYAR (tombol kecil menempel di tiap info) ----------------
+       TERPISAH total dari menu ⋮ (menu ⋮ hanya untuk jeda: Lanjutkan /
+       Berhenti / Keluar). Tiap keterangan di bar atas (uang, jam, bensin,
+       kewarasan/kesehatan, baterai senter, target/penghasilan) punya tombol
+       kecil sendiri yang menempel di ujung tulisannya. Tombolnya bolak-balik
+       (toggle) DI TEMPAT YANG SAMA: tekan × → isi info disembunyikan, tombol
+       tetap tinggal sebagai chip kecil bertanda +; tekan lagi → info tampil
+       kembali seperti semula. */
+    document.querySelectorAll(".hideStat").forEach(function(b){
+      b.addEventListener("click", function(){
+        var n = document.getElementById(b.getAttribute("data-hide"));
+        if (!n) return;
+        var hidden = n.classList.toggle("info-hidden");
+        b.textContent = hidden ? "+" : "×";
+        b.title = hidden ? "Tampilkan info ini lagi" : "Sembunyikan info ini";
+        sfx("click");
+      });
+    });
+
+    document.getElementById("moreBtn").addEventListener("click", function(){ SND.unlock(); openPause(); });
+    document.getElementById("btnResume").addEventListener("click", resumeGame);
+    document.getElementById("btnSaveStop").addEventListener("click", saveAndStop);
+    document.getElementById("btnQuitTitle").addEventListener("click", quitToTitle);
+    /* Pengatur kecerahan & volume DI DALAM menu ⋮ — memakai pengendali yang
+       sama persis dengan panel lama: slider kecerahan berkelas .brightSlider
+       memang sudah disambungkan & diselaraskan oleh kode pengaturan lama
+       (setBright), slider volume menyalin perilaku #volSlider lama, dan
+       tombol bisu memanggil toggleMute() yang sama. Panel lama di bar atas
+       disembunyikan lewat CSS saja, tidak dihapus/diubah perilakunya. */
+    document.getElementById("volSlider2").addEventListener("input", function(){
+      SND.vol = this.value / 100;
+      var v1 = document.getElementById("volSlider"); if (v1) v1.value = this.value;
+      saveSettings();
+    });
+    document.getElementById("btnMute2").addEventListener("click", function(){
+      SND.unlock(); toggleMute();
+      this.textContent = SND.muted ? "NYALAKAN" : "MATIKAN";
+    });
+    document.getElementById("brightSliderPause").addEventListener("input", function(){
+      document.getElementById("brightVal2").textContent = this.value + "%";
+    });
+    document.getElementById("btnPauseMap").addEventListener("click", function(){
+      if (G.state !== "paused") return;
+      SND.unlock();
+      pauseScr.classList.remove("on");
+      G.state = pausePrevState;
+      openMap();
+    });
+    document.getElementById("btnPauseSettings").addEventListener("click", function(){ SND.unlock(); openSettings(); });
+    document.getElementById("btnPauseCredits").addEventListener("click", function(){ SND.unlock(); openCredits(); });
+    document.getElementById("btnPauseHelp").addEventListener("click", function(){
+      if (G.state !== "paused") return;
+      pauseScr.classList.remove("on");
+      G.state = pausePrevState;
+      toggleHelp();
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.code !== "Escape") return;
+      if (G.state === "paused") resumeGame();
+      else openPause();
+    });
     function toggleMute(){
       SND.muted = !SND.muted;
       document.getElementById("btnMute").textContent = SND.muted ? "NYALAKAN" : "MATIKAN";
@@ -2052,7 +2231,7 @@
         if (menuCast && menuCast.children[1]) menuCast.children[1].position.y = 0.22 + Math.sin(t * 1.4) * 0.07;
         return;
       }
-      if (G.state === "help" || G.state === "ended"){ return; }
+      if (G.state === "help" || G.state === "ended" || G.state === "paused"){ return; }
       if (G.state === "cutscene"){ updateCutscene(dt, t); return; }
       if (G.state === "day"){ updateDay(dt, t); return; }
       if (G.state !== "playing") return;
