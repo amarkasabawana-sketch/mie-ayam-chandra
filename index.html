@@ -3302,6 +3302,13 @@
       if (DLG.active) endDialogue();
       closePanel();
       dukunKunti.visible = false;
+      // FIX bug "siang hari selalu ada hantu kunti di depan": pajangan layar judul
+      // (menuCast berisi Kuntilanak + pelanggan di dekat gerobak) dulu HANYA dihapus
+      // di startNight(). Jalur LANJUTKAN dengan simpanan fase siang memanggil
+      // startDay() langsung, jadi kunti pajangan itu tidak pernah hilang dan terus
+      // berdiri di depan rumah/gerobak sepanjang siang. Hapus di sini — dayCleanup()
+      // dipanggil oleh startDay() maupun startNight(), jadi semua jalur masuk aman.
+      if (menuCast){ scene.remove(menuCast); menuCast = null; }
       if (G.riding) exitVehicle(true);
       G.aboard = null; player.visible = true;
       G.cooking = null; document.getElementById("cookWrap").classList.remove("on");
