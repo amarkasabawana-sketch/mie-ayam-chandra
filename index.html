@@ -326,6 +326,8 @@
           <button class="tbtn" id="btnTake">AMBIL</button>
           <button class="tbtn warn" id="btnFlash">SENTER</button>
           <button class="tbtn" id="btnRun">LARI</button>
+          <button class="tbtn" id="btnClimb" style="display:none">▲ NAIK</button>
+          <button class="tbtn" id="btnDescend" style="display:none">▼ TURUN</button>
         </div>
         <div class="trow">
           <button class="tbtn" id="btnAct" style="min-width:150px;background:rgba(90,70,10,.9);border-color:#ffd94d">MASAK / SAJIKAN</button>
@@ -339,7 +341,7 @@
         <h1>Mie Ayam Chandra <span class="red">(Horor)</span></h1>
         <p>Kamu penjual mie ayam gerobak di Alun-Alun Jember. Layani pelanggan yang antre, capai target uang sebelum jam 03:00, dan jaga kewarasanmu sampai pagi.</p>
         <p><b style="color:#ffd94d">Cara main malam:</b> pilih menu (<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>), masak di gerobak (<kbd>E</kbd>), lalu sajikan ke pelanggan paling depan (<kbd>E</kbd>). Saji cepat = tip Rp2.000.</p>
-        <p><b style="color:#8fd0ff">Siklus siang–malam:</b> jam 03:00 malam berakhir, lalu pagi kamu <b>naik motor ke Pasar Tanjung</b> untuk belanja (hati-hati lapak dukun pembakar kemenyan…), pulang memasak, lalu siang bekerja: <b>ojek online antar kota</b> (ambil jaket Gojek di rumah dulu!), <b>kurir truk antar paket</b> (truk besar di Garasi samping rumah!), <b>ambulans</b> (ambulans juga di Garasi samping rumah — jemput pasien darurat, antar ke RSUD dr. Soebandi — pekerjaan PALING HOROR, pasiennya bisa saja bukan manusia…), <b>sales mobil di dealer</b>, dan <b>jual-beli barang bekas di Pasar Loak</b>. Peta Jember sekarang LUAS — ada <b>Stasiun Jember</b> (naik kereta), <b>Terminal Tawang Alun</b> (naik bus), SPBU, dan gerbang kota ke Banyuwangi, Bondowoso, Lumajang, Probolinggo, Situbondo sampai Pantai Papuma. Rumahmu sekarang <b>tepat di sebelah gerobak</b> — pagi tinggal ambil motor (pasar tetap jauh, wajib naik motor!). Transisi siang↔malam berjalan <b>OTOMATIS</b> mengikuti jam. Di pinggir jalan ada <b>lapak kaki lima</b> (bisa beli kopi, gorengan &amp; <b>bensin eceran</b>) dan <b>warung kopi</b> untuk ngopi, istirahat, mendengar <b>radio dangdut</b> &amp; gosip warga. Tekan <kbd>P</kbd> untuk peta.</p>
+        <p><b style="color:#8fd0ff">Siklus siang–malam:</b> jam 03:00 malam berakhir, lalu pagi kamu <b>naik motor ke Pasar Tanjung</b> untuk belanja (hati-hati lapak dukun pembakar kemenyan…), pulang memasak, lalu siang bekerja: <b>ojek online antar kota</b> (ambil jaket Gojek di rumah dulu!), <b>kurir truk antar paket</b> (truk besar di Garasi samping rumah!), <b>ambulans</b> (ambulans juga di Garasi samping rumah — jemput pasien darurat, antar ke RSUD dr. Soebandi — pekerjaan PALING HOROR, pasiennya bisa saja bukan manusia…), <b>pilot pesawat perintis</b> (terbang SUNGGUHAN dari Bandara Notohadinegoro dekat kampung ke Surabaya, Bali &amp; Banyuwangi — pulang-pergi! W gas, SPASI lepas landas &amp; naik, SHIFT turun), <b>sales mobil di dealer</b>, dan <b>jual-beli barang bekas di Pasar Loak</b>. Peta Jember sekarang LUAS — ada <b>Stasiun Jember</b> (naik kereta), <b>Terminal Tawang Alun</b> (naik bus), SPBU, dan gerbang kota ke Banyuwangi, Bondowoso, Lumajang, Probolinggo, Situbondo sampai Pantai Papuma. Rumahmu sekarang <b>tepat di sebelah gerobak</b> — pagi tinggal ambil motor (pasar tetap jauh, wajib naik motor!). Transisi siang↔malam berjalan <b>OTOMATIS</b> mengikuti jam. Di pinggir jalan ada <b>lapak kaki lima</b> (bisa beli kopi, gorengan &amp; <b>bensin eceran</b>) dan <b>warung kopi</b> untuk ngopi, istirahat, mendengar <b>radio dangdut</b> &amp; gosip warga. Tekan <kbd>P</kbd> untuk peta.</p>
         <div class="warnbox">
           <p><b>Tidak semua pelanggan itu manusia.</b> Pocong (melompat), Kuntilanak (melayang, kepala miring), Genderuwo (raksasa berbulu, mata merah — kehadirannya membuat lampu berkedip), Sundel Bolong (punggungnya bolong), <b>Siren Head</b> (raksasa 3x manusia dengan dua sirene sebagai kepala — suaranya meraung dari jauh), dan <b>Tengkorak Hidup</b> (tengkorak melayang bermata merah, tulangnya berderak) ikut antre dan pesan menu aneh berwarna merah. <b>JANGAN sajikan ke mereka</b> — usir dengan sorot senter (<kbd>F</kbd>) sampai kabur. Setiap hantu punya <b>suara kedatangan yang berbeda</b> — dengarkan baik-baik. Dan hati-hati <b>Tuyul</b>: bocah botak pucat yang tidak ikut antre, tapi menyelinap ke gerobak dan <b>mencuri uangmu</b> — usir dengan mendekatinya atau menyorotnya.</p>
         </div>
@@ -364,6 +366,7 @@
           <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Pilih menu yang dimasak</td></tr>
           <tr><td><kbd>E</kbd></td><td>Masak di gerobak / sajikan ke pelanggan terdepan</td></tr>
           <tr><td><kbd>F</kbd></td><td>Senter nyala/mati — sorot hantu untuk mengusirnya; siang hari untuk mengecek pembeli/penumpang mencurigakan</td></tr>
+          <tr><td><kbd>SPASI</kbd> / <kbd>SHIFT</kbd> (di pesawat)</td><td>SPASI: tahan untuk lepas landas (saat kecepatan cukup) &amp; naik saat terbang • SHIFT: tahan untuk turun &amp; mendarat • Di HP: tombol ▲ NAIK / ▼ TURUN muncul saat naik pesawat</td></tr>
           <tr><td><kbd>H</kbd></td><td>Panel bantuan ini</td></tr>
           <tr><td><kbd>P</kbd></td><td>Peta Kabupaten Jember (siang)</td></tr>
           <tr><td>Joystick (HP)</td><td>Joystick kiri bawah untuk berjalan / gas &amp; belok kendaraan; tombol kanan: AMBIL (interaksi/ambil barang, sama seperti <kbd>E</kbd>), SENTER, LARI, dan MASAK / NAIK kendaraan</td></tr>
@@ -435,6 +438,7 @@
           <tr><td>Tengkorak Hidup</td><td>“Rattling Bones” oleh spookymodem — Freesound (CC0)</td></tr>
           <tr><td>Truk kurir</td><td>“refrigerator truck idling” oleh itinerantmonk108 (CC0) • “Industrial Air Horn” oleh mcpable (CC0) • “Opening a small cardboard box” oleh Aiwha — Freesound (CC BY) • “Ringing bell - happy” oleh domrodrig (CC0)</td></tr>
           <tr><td>Ambulans</td><td>“Ambulance siren” oleh sofialomba — Freesound (CC0) • sirene terdistorsi: olahan dari rekaman CC0 yang sama • “screaming_woman_horror” oleh GabrielaUPF — Freesound (CC BY)</td></tr>
+          <tr><td>Pilot pesawat</td><td>“Airplane Propeller Loop” oleh modusmogulus — Freesound (CC0) • “R02-27-Airplane Whoosh” oleh craigsmith — Freesound (CC0, dipangkas detik 4–13)</td></tr>
           <tr><td>Jumpscare</td><td>“Horror Impact”</td></tr>
           <tr><td>Masak &amp; saji</td><td>“Kettle Boiling” • “Pots Clank Hard” • “Cooking Bell Ding” • “Bowl Placed on Table”</td></tr>
           <tr><td>Suara warung</td><td>“Dish Placed in a Wood Table” • “Plate over a Plate” • “Bowl Clang Noise and Wobble” • “Placing Cutlery on a Plate” • “Frying Eggs on Hot Pan” • “Gas Stove Single Ignite” • “Hungry Man Eating” • “Soft Slurp” • “Eating Crunchy Food” • “Glasses Clinking” • “Pouring Water in a Glass” • “Restaurant Crowd Talking Ambience”</td></tr>
@@ -1853,6 +1857,11 @@
     document.addEventListener("webkitfullscreenchange", fsState);
     document.getElementById("btnFlash").addEventListener("click", function(){ SND.unlock(); toggleFlash(); });
     document.getElementById("btnRun").addEventListener("click", function(){ sprintLatch = !sprintLatch; this.classList.toggle("held", sprintLatch); });
+    // tombol sentuh ▲ NAIK / ▼ TURUN — hanya muncul saat naik pesawat (diatur enterVehicle/exitVehicle)
+    document.getElementById("btnClimb").addEventListener("pointerdown", function(e){ e.preventDefault(); SND.unlock(); touchClimb = true; this.classList.add("held"); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){ document.getElementById("btnClimb").addEventListener(ev, function(){ touchClimb = false; this.classList.remove("held"); }); });
+    document.getElementById("btnDescend").addEventListener("pointerdown", function(e){ e.preventDefault(); SND.unlock(); touchDescend = true; this.classList.add("held"); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){ document.getElementById("btnDescend").addEventListener(ev, function(){ touchDescend = false; this.classList.remove("held"); }); });
     document.querySelectorAll(".menubtn").forEach(function(b, i){ b.addEventListener("click", function(){ SND.unlock(); selectMenu(i); }); });
 
     /* ---------------- UI: overlay, mute, kredit ---------------- */
@@ -2518,6 +2527,10 @@
     var LOAK_POS = { x: 186, z: 330 };
     var GARAGE_POS = { x: 20, z: -26 };   // GARASI — markas truk & ambulans, SATU tempat di samping rumah (jalan kaki sebentar dari gerobak)
     var RSUD_POS = { x: 96, z: -196 };    // RSUD dr. Soebandi — selatan Jl. Samanhudi, timur Jl. PB Sudirman
+    var AIRPORT_POS = { x: 560, z: -180 }; // Bandara Notohadinegoro — timur Jl. Trunojoyo, dekat kampung (motor dari garasi ~20 detik).
+    // LAHAN SUDAH DIUKUR (pelajaran garasi kemarin): runway x 450..670, z -189..-171 — tidak ada
+    // rumah/ruko/jalan di petak itu: deret Trunojoyo di x=334 (116 unit), dealer (372,-268) 118 unit,
+    // SPBU Trunojoyo (316,-232) ~190 unit, rel kereta z=-330 (150 unit), deret Samanhudi z=-152 (x s.d. 110).
     var CAR_PRICE = 1250000;
     function moneyAvail(){ return G.totalMoney + G.tonight; }
     function spendMoney(n){ if (moneyAvail() < n) return false; G.totalMoney -= n; G.daySpent += n; saveGameSoon(); return true; }
@@ -2655,6 +2668,10 @@
       { name: "Terminal Tawang Alun", x: TERMINAL_POS.x, z: TERMINAL_POS.z, c: "#8fd0ff" },
       { name: "Dealer Mobil Sumber Rejeki", x: DEALER_POS.x, z: DEALER_POS.z, c: "#e08fd0" },
       { name: "Garasi — Truk & Ambulans", x: GARAGE_POS.x, z: GARAGE_POS.z, c: "#ffb84d" },
+      { name: "Bandara Notohadinegoro (Jember)", x: AIRPORT_POS.x, z: AIRPORT_POS.z, c: "#35a7ff" },
+      { name: "Bandara Juanda (Surabaya)", x: -1850, z: -100, c: "#35a7ff" },
+      { name: "Bandara Blimbingsari (Banyuwangi)", x: 1850, z: -100, c: "#35a7ff" },
+      { name: "Bandara Ngurah Rai (Bali)", x: 1860, z: 700, c: "#35a7ff" },
       { name: "RSUD dr. Soebandi", x: RSUD_POS.x, z: RSUD_POS.z, c: "#ff5a4d" },
       { name: "Pasar Loak (Barang Bekas)", x: LOAK_POS.x, z: LOAK_POS.z, c: "#c9a86a" },
       { name: "Universitas Jember (UNEJ)", x: -352, z: -512, c: "#bfe0ff" },
@@ -2710,6 +2727,16 @@
       { name: "Banyuwangi", x: 1960, z: 40, km: 105 }, { name: "Situbondo", x: 350, z: -1960, km: 75 },
       { name: "Probolinggo", x: -1960, z: -520, km: 95 }, { name: "Pantai Papuma", x: 350, z: 1905, km: 38 }
     ];
+    /* ----- Bandara (penerbangan perintis, PP) ----- */
+    var AIRPORTS = [
+      { id: "JBR", name: "Jember", full: "Bandara Notohadinegoro", x: 560, z: -180, km: 0 },
+      { id: "SBY", name: "Surabaya", full: "Bandara Juanda", x: -1850, z: -100, km: 200 },
+      { id: "BWI", name: "Banyuwangi", full: "Bandara Blimbingsari", x: 1850, z: -100, km: 105 },
+      { id: "DPS", name: "Bali", full: "Bandara Ngurah Rai", x: 1860, z: 700, km: 230 }
+    ];
+    function airportById(id){ for (var i = 0; i < AIRPORTS.length; i++) if (AIRPORTS[i].id === id) return AIRPORTS[i]; return AIRPORTS[0]; }
+    function nearestAirport(x, z){ var best = null, bd = 1e9; AIRPORTS.forEach(function(a){ var d = dist2D(x, z, a.x, a.z); if (d < bd){ bd = d; best = a; } }); return bd < 160 ? best : null; }
+    function pilotFare(km){ return Math.round((km * 600 + 8000) / 500) * 500; } // ongkir PER PENUMPANG pesawat
 
     /* ---------------- papan nama & penunjuk jalan ---------------- */
     function signTexture(lines, bg, fg, w, h){
@@ -3115,12 +3142,52 @@
       g.userData.wheels = wheels;
       scene.add(g); return g;
     }
+    function buildPlane(){
+      // PESAWAT PERINTIS "JEMBER AIR": pesawat baling-baling kecil 6 penumpang, gaya blocky.
+      // Depan +z lokal (kokpit di +z), sayap membentang sumbu x, ekor di -z. Lebar sayap 14, panjang 9.
+      var g = new THREE.Group();
+      var bodyM = mat(0xffffff, 0.3), blueM = mat(0x2e7d6b, 0.5), glassM = mat(0x1c2733, 0.12);
+      g.add(box(2.2, 2.0, 9, bodyM, 0, 1.6, 0));                                  // badan utama
+      g.add(box(2.24, 0.5, 9, blueM, 0, 0.75, 0));                                // lis bawah hijau
+      g.add(box(1.9, 0.9, 2.2, bodyM, 0, 1.9, 3.4));                              // hidung/kokpit
+      g.add(box(1.7, 0.7, 0.9, glassM, 0, 2.1, 4.3));                             // kaca kokpit
+      // baling-baling di hidung (berputar saat mesin menyala — userData.prop)
+      var prop = new THREE.Group();
+      prop.add(box(0.18, 3.4, 0.12, mat(0x3a3f46, 0.5), 0, 0, 0));
+      prop.add(box(3.4, 0.18, 0.12, mat(0x3a3f46, 0.5), 0, 0, 0));
+      prop.position.set(0, 1.9, 4.85); g.add(prop); g.userData.prop = prop;
+      g.add(box(0.5, 0.5, 0.4, mat(0x3a3f46, 0.5), 0, 1.9, 4.6));                // poros baling-baling
+      g.add(box(14, 0.22, 2.4, blueM, 0, 2.2, 0.6));                              // sayap utama
+      g.add(box(14, 0.1, 0.3, mat(0xffffff, 0.5), 0, 2.32, 1.7));                 // lis ujung sayap
+      g.add(box(4.6, 0.18, 1.6, blueM, 0, 2.1, -4.2));                            // sayap ekor horizontal
+      g.add(box(0.2, 2.2, 1.8, blueM, 0, 2.6, -4.2));                             // sirip ekor vertikal
+      // jendela penumpang (kaca gelap di kedua sisi badan)
+      g.add(box(0.06, 0.55, 5.4, glassM, -1.12, 1.9, -0.6));
+      g.add(box(0.06, 0.55, 5.4, glassM, 1.12, 1.9, -0.6));
+      // tulisan "JEMBER AIR" di kedua sisi badan
+      var livTex = new THREE.MeshStandardMaterial({ map: signTexture([{ t: "JEMBER AIR", big: true }, { t: "PENERBANGAN PERINTIS" }], "#ffffff", "#2e7d6b", 1024, 256), roughness: 0.7 });
+      var lL = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.15), livTex);
+      lL.position.set(-1.12, 1.5, 1.6); lL.rotation.y = -Math.PI/2; g.add(lL);
+      var lR = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.15), livTex);
+      lR.position.set(1.12, 1.5, 1.6); lR.rotation.y = Math.PI/2; g.add(lR);
+      // roda (3: hidung + 2 utama) — terlihat saat taxi
+      var wheelG = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 14);
+      var wheels = [];
+      [[-0.9, 3.2], [0.9, 3.2], [0, -3.4]].forEach(function(p){
+        var w = new THREE.Mesh(wheelG, mat(0x141416, 0.7));
+        w.rotation.z = Math.PI/2; w.position.set(p[0], 0.34, p[1]); w.castShadow = true; g.add(w); wheels.push(w);
+      });
+      var hl = new THREE.MeshStandardMaterial({ color: 0xfff2cf, emissive: 0xffdf9e, emissiveIntensity: 1.2 });
+      g.add(box(0.3, 0.14, 0.05, hl, -0.6, 1.2, 4.55)); g.add(box(0.3, 0.14, 0.05, hl, 0.6, 1.2, 4.55));
+      g.userData.wheels = wheels;
+      scene.add(g); return g;
+    }
     function makeVehicle(kind, mesh, x, z, heading){
       var v = { kind: kind, mesh: mesh, x: x, z: z, heading: heading || 0, speed: 0, fuel: 100,
-        maxSpeed: kind === "bike" ? 30 : (kind === "truck" ? 32 : (kind === "amb" ? 46 : 43)),
-        accel: kind === "bike" ? 14 : (kind === "truck" ? 9 : (kind === "amb" ? 13 : 11.5)),
-        turnRate: kind === "bike" ? 2.0 : (kind === "truck" ? 1.0 : (kind === "amb" ? 1.25 : 1.3)),
-        name: kind === "bike" ? "Motor" : (kind === "truck" ? "Truk" : (kind === "amb" ? "Ambulans" : "Mobil")) };
+        maxSpeed: kind === "bike" ? 30 : (kind === "truck" ? 32 : (kind === "amb" ? 46 : (kind === "plane" ? 62 : 43))),
+        accel: kind === "bike" ? 14 : (kind === "truck" ? 9 : (kind === "amb" ? 13 : (kind === "plane" ? 12 : 11.5))),
+        turnRate: kind === "bike" ? 2.0 : (kind === "truck" ? 1.0 : (kind === "amb" ? 1.25 : (kind === "plane" ? 1.0 : 1.3))),
+        name: kind === "bike" ? "Motor" : (kind === "truck" ? "Truk" : (kind === "amb" ? "Ambulans" : (kind === "plane" ? "Pesawat" : "Mobil"))) };
       mesh.position.set(x, 0, z); mesh.rotation.y = v.heading;
       return v;
     }
@@ -3129,11 +3196,16 @@
     // kendaraan kerja: truk & ambulans terparkir BERDAMPINGAN di garasi samping rumah — satu tempat, selalu bisa dipakai siang hari
     var truckVeh = makeVehicle("truck", buildTruck(0x2e5d8a), GARAGE_POS.x + 9, GARAGE_POS.z + 6, 0); // parkir MENGHADAP JALAN (selatan, heading 0) — 10 unit di timur rumah (14,-14), bukan menempel dinding
     var ambVeh = makeVehicle("amb", buildAmbulance(0xffffff), GARAGE_POS.x + 3, GARAGE_POS.z + 6, 0); // parkir menghadap jalan juga, di samping truk
+    // pesawat perintis terparkir di apron Bandara Notohadinegoro, menghadap timur (landasan)
+    var planeVeh = makeVehicle("plane", buildPlane(), AIRPORT_POS.x, AIRPORT_POS.z - 18, Math.PI/2);
+    planeVeh.alt = 0; planeVeh.vy = 0; planeVeh.pitch = 0; planeVeh.bank = 0; planeVeh.airborne = false;
     function syncVehicleMesh(v){
-      v.mesh.position.set(v.x, 0, v.z); v.mesh.rotation.y = v.heading;
+      v.mesh.position.set(v.x, v.alt || 0, v.z); v.mesh.rotation.y = v.heading;
+      if (v.kind === "plane"){ v.mesh.rotation.x = -(v.pitch || 0); v.mesh.rotation.z = v.bank || 0; }
       var spin = v.speed * 0.09;
       if (v.mesh.userData.wf){ v.mesh.userData.wf.rotation.x += spin; v.mesh.userData.wr.rotation.x += spin; }
       if (v.mesh.userData.wheels) v.mesh.userData.wheels.forEach(function(w){ w.rotation.x += spin; });
+      if (v.mesh.userData.prop) v.mesh.userData.prop.rotation.z += 0.25 + Math.abs(v.speed) * 0.35; // baling-baling berputar (pelan saat idle, kencang saat terbang)
     }
     function enterVehicle(v){
       G.riding = v; v.speed = 0;
@@ -3147,14 +3219,27 @@
       } else if (v.kind === "amb"){
         // sirene SELALU menyala saat ambulans dipakai (darurat) — bukan cuma saat pasien sudah naik
         SND.loop("ambulan-sirene", 0.3); SND.setLoop("ambulan-sirene", 0.3);
+      } else if (v.kind === "plane"){
+        SND.loop("pesawat-mesin", 0.25); SND.setLoop("pesawat-mesin", 0.25); // mesin baling-baling selama pesawat dipakai
+        document.getElementById("btnClimb").style.display = "block";
+        document.getElementById("btnDescend").style.display = "block";
+        toast("Kamu naik pesawat JEMBER AIR. W = gas, S = rem, A/D = belok. Di landasan: gas sampai kencang lalu tahan SPASI (▲ NAIK) untuk lepas landas! Di udara: SPASI = naik, SHIFT = turun.", "good", 4600);
       }
-      toast("Kamu naik " + v.name.toLowerCase() + ". W = gas, S = rem/mundur, A/D = belok, E = turun." + (v.kind === "truck" || v.kind === "amb" ? " Q = klakson." : ""), "good", 2600);
+      if (v.kind !== "plane") toast("Kamu naik " + v.name.toLowerCase() + ". W = gas, S = rem/mundur, A/D = belok, E = turun." + (v.kind === "truck" || v.kind === "amb" ? " Q = klakson." : ""), "good", 2600);
     }
     function exitVehicle(silent){
       var v = G.riding; if (!v) return;
+      // tidak bisa turun di udara — mendarat dulu (kecuali dipaksa saat ganti fase)
+      if (v.kind === "plane" && v.airborne && !silent){
+        toast("Tidak bisa turun di udara! Mendarat dulu, baru turun dari pesawat.", "bad", 2800);
+        return;
+      }
       G.riding = null; v.speed = 0;
       SND.stopLoop("motor-engine"); // mesin mati SEKETIKA saat turun — tidak boleh nyangkut bunyi terus
       SND.stopLoop("truk-mesin");   // mesin truk ikut mati saat turun
+      SND.stopLoop("pesawat-mesin"); // mesin pesawat ikut mati saat turun
+      document.getElementById("btnClimb").style.display = "none";
+      document.getElementById("btnDescend").style.display = "none";
       if (v.kind === "amb") SND.stopLoop("ambulan-sirene"); // sirene berhenti saat turun dari ambulans (pasien tetap di tandu, sirene nyala lagi begitu naik)
       var px = v.x + Math.cos(v.heading) * 1.6, pz = v.z - Math.sin(v.heading) * 1.6;
       player.position.set(px, 0, pz);
@@ -3171,6 +3256,67 @@
       if (v.kind === "truck") SND.play("truk-klakson", .9);
       else if (v.kind === "amb") SND.play("ambulan-sirene", .8); // bunyi sirene singkat sebagai klakson darurat
     }
+    /* ---------- TERBANG: fisika pesawat (taxi → lepas landas → terbang → mendarat) ----------
+       Dipanggil dari cabang berkendara di updateDay, SETELAH gas/belok dihitung, SEBELUM posisi
+       x/z diperbarui. Maju = (sin h, cos h); heading 0 = selatan (+z, ke jalan), heading π/2 = timur.
+       Kontrol: W gas, S rem, A/D belok, SPASI (tahan) = lepas landas & naik, SHIFT (tahan) = turun.
+       Di HP: tombol ▲ NAIK / ▼ TURUN (touchClimb / touchDescend). */
+    var PLANE_TAKEOFF_SPEED = 26, PLANE_CEILING = 90, PLANE_MAX_AIR = 62, PLANE_GROUND_MAX = 40;
+    var touchClimb = false, touchDescend = false; // tombol sentuh HP (▲ NAIK / ▼ TURUN)
+    function updatePlaneFlight(v, dt, locked){
+      // batas kecepatan darat (taxi) vs udara
+      if (!v.airborne && v.speed > PLANE_GROUND_MAX) v.speed = PLANE_GROUND_MAX;
+      var climbIn = (keys.Space || touchClimb) && !locked;
+      var descIn = (keys.ShiftLeft || keys.ShiftRight || touchDescend) && !locked;
+      if (!v.airborne){
+        // lepas landas: kecepatan cukup + tahan SPASI (atau ▲ NAIK di HP)
+        if (v.speed >= PLANE_TAKEOFF_SPEED && climbIn){
+          v.airborne = true; v.vy = 3; v.pitch = 0.3;
+          SND.play("pesawat-lepas-landas", .9); // whoosh lepas landas
+          toast("LEPAS LANDAS! Pesawatmu terbang! SPASI = naik, SHIFT = turun, A/D = belok.", "good", 3600);
+          // penumpang yang ketinggalan di terminal tidak ikut — penerbangan ini berangkat
+          if (pilotOrder) clearPilotWaiting();
+        } else if (v.speed >= PLANE_TAKEOFF_SPEED && !v._takeoffHint){
+          v._takeoffHint = true;
+          toast("Kecepatan cukup! Tahan SPASI (▲ NAIK di HP) untuk lepas landas.", "good", 3000);
+        }
+        if (v.speed < 20) v._takeoffHint = false;
+        v.vy = 0; v.alt = 0;
+      } else {
+        // di udara: SPASI naik, SHIFT turun, tanpa input pesawat terbang mendatar
+        if (climbIn) v.vy += 9 * dt;
+        else if (descIn) v.vy -= 9 * dt;
+        else v.vy += (0 - v.vy) * Math.min(1, dt * 1.2);
+        // stall: terlalu pelan → pesawat merosot sendiri
+        if (v.speed < 16) v.vy -= 7 * dt;
+        v.vy = Math.max(-9, Math.min(9, v.vy));
+        v.alt += v.vy * dt;
+        // batas ketinggian
+        if (v.alt >= PLANE_CEILING){
+          v.alt = PLANE_CEILING;
+          if (v.vy > 0) v.vy = 0;
+          if (!v._ceilWarn){ v._ceilWarn = true; toast("Ketinggian maksimum! Pesawat tidak bisa naik lebih tinggi.", "bad", 2600); }
+        } else if (v.alt < PLANE_CEILING - 10) v._ceilWarn = false;
+        // batas peta (jangan terbang ke kehampaan)
+        if (Math.abs(v.x) > 1980 || Math.abs(v.z) > 1980){
+          if (!v._edgeWarn){ v._edgeWarn = true; toast("Ujung peta! Putar balik — jangan terbang lebih jauh.", "bad", 3000); }
+        } else v._edgeWarn = false;
+        // mendarat: sentuh tanah → kembali ke mode darat
+        if (v.alt <= 0){
+          v.alt = 0; v.vy = 0; v.airborne = false; v.pitch = 0; v._justLanded = true;
+          toast("Mendarat dengan selamat.", "good", 2200);
+        }
+      }
+      // pitch visual: mendongak saat naik, menunduk saat turun
+      var targetPitch = v.airborne ? Math.max(-0.3, Math.min(0.35, v.vy * 0.045)) : 0;
+      v.pitch += (targetPitch - v.pitch) * Math.min(1, dt * 3);
+      // bank visual saat belok (belok kiri = sayap kiri turun)
+      var steer = 0;
+      if (keys.KeyA || keys.ArrowLeft || dpad.l) steer = 1;
+      if (keys.KeyD || keys.ArrowRight || dpad.r) steer = -1;
+      var targetBank = (v.airborne && Math.abs(v.speed) > 5) ? steer * 0.45 : 0;
+      v.bank += (targetBank - v.bank) * Math.min(1, dt * 3);
+    }
     /* Setiap pergantian fase siang<->malam: motor (dan mobil bila sudah punya) SELALU
        menunggu terparkir di tempatnya di samping rumah/dekat gerobak — tidak pernah
        tertinggal di tempat terakhir dipakai, jadi selalu bisa dinaiki lagi.
@@ -3183,11 +3329,19 @@
       // kendaraan kerja kembali ke GARASI samping rumah setiap pagi — truk & ambulans berdampingan
       truckVeh.x = GARAGE_POS.x + 9; truckVeh.z = GARAGE_POS.z + 6; truckVeh.heading = 0; truckVeh.speed = 0; syncVehicleMesh(truckVeh);
       ambVeh.x = GARAGE_POS.x + 3; ambVeh.z = GARAGE_POS.z + 6; ambVeh.heading = 0; ambVeh.speed = 0; syncVehicleMesh(ambVeh);
+      // pesawat kembali ke apron Bandara Notohadinegoro setiap pagi — menghadap timur (landasan)
+      planeVeh.x = AIRPORT_POS.x; planeVeh.z = AIRPORT_POS.z - 18; planeVeh.heading = Math.PI/2; planeVeh.speed = 0;
+      planeVeh.alt = 0; planeVeh.vy = 0; planeVeh.pitch = 0; planeVeh.bank = 0; planeVeh.airborne = false; planeVeh._justLanded = false;
+      syncVehicleMesh(planeVeh);
     }
     var REFUEL_POINTS = [
       { x: 520, z: 70, name: "SPBU Jl. Gajah Mada Timur" }, { x: -520, z: 70, name: "SPBU Jl. Gajah Mada Barat" },
       { x: -905, z: 66, name: "Bensin eceran Rest Area" }, { x: TERMINAL_POS.x, z: TERMINAL_POS.z + 26, name: "Bensin eceran Terminal" },
       { x: 44, z: -36, name: "SPBU Kampung Alun-Alun (dekat rumah)" },
+      { x: 560, z: -196, name: "Avtur Bandara Notohadinegoro" },
+      { x: -1850, z: -112, name: "Avtur Bandara Juanda" },
+      { x: 1850, z: -112, name: "Avtur Bandara Blimbingsari" },
+      { x: 1860, z: 688, name: "Avtur Bandara Ngurah Rai" },
       { x: -352, z: -140, name: "SPBU Pasar Tanjung" }, { x: -124, z: -298, name: "SPBU Stasiun Jember" },
       { x: 296, z: 128, name: "SPBU Terminal Tawang Alun" }, { x: 316, z: -232, name: "SPBU Trunojoyo (Dealer)" },
       { x: 224, z: 300, name: "SPBU Tegal Besar (Pasar Loak)" },
@@ -3281,6 +3435,69 @@
       g.add(box(1.3, 1.1, 1.3, boxM1, 2.5, 1.65, 0.5));
       g.position.set(x, 0, z); scene.add(g);
       nameSign(x + 13, z + 22, 0.15, "GARASI", "Truk Kurir & Ambulans • Samping Rumah");
+    })();
+
+    /* ---------------- Bandara Notohadinegoro — dekat kampung, timur Jl. Trunojoyo ----------------
+       Runway membujur timur–barat (x 450..670, z -189..-171) di lahan kosong yang sudah diukur
+       (lihat catatan di AIRPORT_POS). Terminal + menara di sisi utara runway, apron di antaranya. */
+    (function buildAirport(){
+      var ax = AIRPORT_POS.x, az = AIRPORT_POS.z; // pusat runway (560,-180)
+      // landasan pacu 220 x 18, garis tengah putus-putus + marka ambang di kedua ujung
+      var rw = new THREE.Mesh(new THREE.PlaneGeometry(220, 18), mat(0x2e3138, 1));
+      rw.rotation.x = -Math.PI/2; rw.position.set(ax, 0.04, az); rw.receiveShadow = true; scene.add(rw);
+      for (var i = -100; i <= 100; i += 20){
+        var dash = new THREE.Mesh(new THREE.PlaneGeometry(10, 0.8), mat(0xffffff, 0.9));
+        dash.rotation.x = -Math.PI/2; dash.position.set(ax + i, 0.06, az); scene.add(dash);
+      }
+      for (var s = -1; s <= 1; s += 2) for (var k = -3; k <= 3; k++){
+        var th = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 8), mat(0xffffff, 0.9));
+        th.rotation.x = -Math.PI/2; th.position.set(ax + s * 104, 0.06, az + k * 2.2); scene.add(th);
+      }
+      // apron (tempat parkir pesawat) di sisi utara runway
+      var apron = new THREE.Mesh(new THREE.PlaneGeometry(70, 22), mat(0x7a7d82, 1));
+      apron.rotation.x = -Math.PI/2; apron.position.set(ax, 0.03, az - 29); apron.receiveShadow = true; scene.add(apron);
+      // gedung terminal kecil
+      var term = new THREE.Group();
+      term.add(box(18, 5, 10, mat(0xe8e6df, 0.6), 0, 2.5, 0));
+      term.add(box(18.6, 0.4, 10.6, mat(0x2e7d6b, 0.7), 0, 5.2, 0));
+      term.add(box(6, 2.6, 0.3, mat(0x1c2733, 0.2), -3, 1.5, 5.05)); // pintu kaca
+      term.add(box(4, 1.8, 0.2, mat(0xbfe0ff, 0.3), 4, 2.2, 5.05)); // jendela
+      var termTex = signTexture([{ t: "BANDARA NOTOHADINEGORO", big: true }, { t: "JEMBER • PENERBANGAN PERINTIS" }], "#20304f", "#ffffff", 1024, 256);
+      var termSign = signPlane(16, 2.2, termTex); termSign.position.set(0, 6.4, 5.1); term.add(termSign);
+      term.position.set(ax, 0, az - 42); scene.add(term);
+      // menara kontrol
+      var tower = new THREE.Group();
+      tower.add(box(2.2, 14, 2.2, mat(0xe8e6df, 0.6), 0, 7, 0));
+      tower.add(box(4.4, 2.4, 4.4, mat(0x1c2733, 0.2), 0, 15, 0));
+      tower.add(box(4.8, 0.3, 4.8, mat(0xc0271b, 0.6), 0, 16.3, 0));
+      tower.position.set(ax - 42, 0, az - 40); scene.add(tower);
+      // papan nama besar di pinggir jalan masuk bandara
+      boardSign(ax - 40, az + 34, 0.3, 8, 3, 5, signTexture([{ t: "BANDARA", big: true }, { t: "NOTOHADINEGORO" }], "#20304f", "#ffffff"));
+      nameSign(ax + 26, az + 26, 0.5, "BANDARA NOTOHADINEGORO", "Jember • Penerbangan Perintis");
+    })();
+    // landasan kecil di tiap kota tujuan (strip + gubuk terminal bertanda)
+    function buildDestStrip(a){
+      var g = new THREE.Group();
+      var rw = new THREE.Mesh(new THREE.PlaneGeometry(170, 15), mat(0x2e3138, 1));
+      rw.rotation.x = -Math.PI/2; rw.position.set(0, 0.04, 0); rw.receiveShadow = true; g.add(rw);
+      for (var i = -75; i <= 75; i += 18){
+        var dash = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.7), mat(0xffffff, 0.9));
+        dash.rotation.x = -Math.PI/2; dash.position.set(i, 0.06, 0); g.add(dash);
+      }
+      var hut = new THREE.Group();
+      hut.add(box(8, 3.6, 6, mat(0xe8e6df, 0.6), 0, 1.8, 0));
+      hut.add(box(8.5, 0.3, 6.5, mat(0x2e7d6b, 0.7), 0, 3.75, 0));
+      var hutTex = signTexture([{ t: a.full.toUpperCase(), big: true }, { t: a.name + " • LANDASAN PERINTIS" }], "#20304f", "#ffffff", 1024, 256);
+      var hs = signPlane(9, 1.6, hutTex); hs.position.set(0, 4.6, 3.1); hut.add(hs);
+      hut.position.set(0, 0, -20); g.add(hut);
+      g.position.set(a.x, 0, a.z); scene.add(g);
+    }
+    buildDestStrip(airportById("SBY")); buildDestStrip(airportById("BWI")); buildDestStrip(airportById("DPS"));
+    // Selat Bali — hamparan laut di tepi timur peta, seberang Banyuwangi menuju Bali
+    (function buildSelatBali(){
+      var sea = new THREE.Mesh(new THREE.PlaneGeometry(80, 720), mat(0x1e6f9e, 0.9));
+      sea.rotation.x = -Math.PI/2; sea.position.set(2000, 0.025, 650); sea.receiveShadow = false; scene.add(sea);
+      boardSign(1935, 420, -Math.PI/2, 8, 3, 5, signTexture([{ t: "SELAT BALI", big: true }, { t: "JAWA • BALI" }], "#1e6f9e", "#ffffff"));
     })();
 
     /* ---------------- RSUD dr. Soebandi — tujuan ambulans ---------------- */
@@ -3783,6 +4000,10 @@
         ambOrder = null;
       }
       SND.stopLoop("ambulan-sirene"); SND.stopLoop("truk-mesin"); // sirene & mesin truk tidak boleh nyangkut ke fase berikutnya
+      pilotWaiting.slice().forEach(removePilotWaiting);
+      if (pilotOrder){ pilotOrder = null; } // penumpang di kabin ikut turun saat fase berganti
+      pilotFlightDest = null;
+      SND.stopLoop("pesawat-mesin"); // mesin pesawat tidak boleh nyangkut ke fase berikutnya
       if (salesCust){ scene.remove(salesCust.mesh); removeDayBubble(salesCust.bubbleEntry); salesCust = null; }
       loakBuyers.slice().forEach(function(b){ scene.remove(b.mesh); removeDayBubble(b.bubbleEntry); });
       loakBuyers = [];
@@ -3807,7 +4028,7 @@
     }
     function startDay(){
       G.phase = "day"; G.dayT = 0; G.dayEarned = 0; G.daySpent = 0;
-      G.dayStats = { gojek: 0, sales: 0, loak: 0, esteh: 0, truk: 0, amb: 0 };
+      G.dayStats = { gojek: 0, sales: 0, loak: 0, esteh: 0, truk: 0, amb: 0, pilot: 0 };
       G.shopDone = false; G.prepDone = false; G.priceBuff = 1;
       G.sanity = Math.max(G.sanity, 85); G.battery = 100; G.flashOn = false;
       ents.slice().forEach(function(e){ removeEnt(e); });
@@ -3826,7 +4047,7 @@
       SND.setLoop("bicara-restaurant-crowd", 0);
       SND.stopGhostLoops(); // siang hari: tidak boleh ada sisa suara hantu dari malam
       G.rain = false; rainPts.visible = false; rainAudio(false); // hujan malam tidak ikut terbawa ke siang
-      gojekSpawnT = 12; salesSpawnT = 10; estehSpawnT = 8; loakBuyerT = 12; trukSpawnT = 18; ambSpawnT = 22;
+      gojekSpawnT = 12; salesSpawnT = 10; estehSpawnT = 8; loakBuyerT = 12; trukSpawnT = 18; ambSpawnT = 22; pilotSpawnT = 26;
       MARKET_STALLS.forEach(function(s){ s.bought = false; });
       LOAK_STOCK.forEach(function(stk){ stk.forEach(function(s){ s.sold = false; }); }); // stok loak diisi ulang pedagang setiap pagi — jual-beli tidak pernah buntu
       G.state = "day"; G.started = true;
@@ -3861,14 +4082,18 @@
       SND.stopGhostLoops();
       SND.stopLoop("motor-engine"); // hari berakhir saat masih di atas motor: mesin ikut mati, tidak bunyi di layar ringkasan
       SND.stopLoop("truk-mesin"); SND.stopLoop("ambulan-sirene"); // mesin truk & sirene ambulans ikut mati
+      SND.stopLoop("pesawat-mesin"); // mesin pesawat ikut mati
+      document.getElementById("btnClimb").style.display = "none";
+      document.getElementById("btnDescend").style.display = "none";
       setObjective(null);
-      var d = G.dayStats || { gojek: 0, sales: 0, loak: 0, esteh: 0, truk: 0, amb: 0 };
+      var d = G.dayStats || { gojek: 0, sales: 0, loak: 0, esteh: 0, truk: 0, amb: 0, pilot: 0 };
       document.getElementById("daySub").textContent = "Hari ke-" + G.pendingNight + " selesai — jam 17:30";
       document.getElementById("dayText").innerHTML =
         "Penghasilan siang ini: <b style='color:#ffd94d'>" + rp(G.dayEarned) + "</b> (pengeluaran " + rp(G.daySpent) + ").<br>" +
         "• Ojek online antar kota: " + rp(d.gojek) + "<br>• Komisi sales mobil: " + rp(d.sales) + "<br>" +
         "• Jual-beli barang bekas: " + rp(d.loak) + "<br>• Jualan es teh & gorengan: " + rp(d.esteh) + "<br>" +
         "• Kurir truk antar paket: " + rp(d.truk) + "<br>• Ambulans (pasien darurat): " + rp(d.amb) + "<br>" +
+        "• Pilot pesawat perintis: " + rp(d.pilot) + "<br>" +
         (G.prepDone ? "Stok malam ini lengkap — harga jualan naik 20% karena bahan segar dari Pasar Tanjung!" : "Kamu tidak memasak persiapan hari ini — malam ini harga jualan normal.") +
         "<br>Total tabungan: <b style='color:#ffd94d'>" + rp(G.totalMoney) + "</b>." +
         (G.carOwned ? "<br>Mobil Kijang Kapsul terparkir manis di rumah. Kerja kerasmu membuahkan hasil, Chandra." : (moneyAvail() >= CAR_PRICE ? "<br><b>Tabunganmu sudah cukup untuk membeli mobil di Dealer Sumber Rejeki (Jl. Trunojoyo)!</b> Besok siang, wujudkan adegan itu." : "<br>Target tabungan untuk mobil di dealer: " + rp(CAR_PRICE) + " — kurang " + rp(CAR_PRICE - moneyAvail()) + " lagi."));
@@ -3938,7 +4163,7 @@
           if (v.fuel > 30){ v._w25 = false; v._w8 = false; v._w0 = false; }
           if (thr !== 0 && v.fuel > 0){
             v.speed += thr * v.accel * dt * (thr > 0 ? 1 : 1.6);
-            v.fuel = Math.max(0, v.fuel - Math.abs(v.speed) * dt * 0.028);
+            v.fuel = Math.max(0, v.fuel - Math.abs(v.speed) * dt * (v.kind === "plane" ? 0.011 : 0.028)); // pesawat irit (avtur): sekali isi cukup untuk PP
           } else {
             v.speed -= v.speed * Math.min(1, dt * 1.4);
             if (Math.abs(v.speed) < 0.04) v.speed = 0;
@@ -3950,6 +4175,7 @@
           if (steer !== 0 && Math.abs(v.speed) > 0.4)
             v.heading += steer * v.turnRate * dt * Math.min(1, Math.abs(v.speed) / 9) * (v.speed < 0 ? -1 : 1);
         } else v.speed -= v.speed * Math.min(1, dt * 2);
+        if (v.kind === "plane") updatePlaneFlight(v, dt, locked); // taxi / lepas landas / terbang / mendarat
         v.x += Math.sin(v.heading) * v.speed * dt;
         v.z += Math.cos(v.heading) * v.speed * dt;
         v.x = Math.max(-2040, Math.min(2040, v.x)); v.z = Math.max(-2040, Math.min(2040, v.z));
@@ -3971,26 +4197,36 @@
             engT.playbackRate = 0.8 + sprT * 0.5;
           }
         }
+        if (v.kind === "plane"){
+          var engP = SND.loops["pesawat-mesin"];
+          if (engP){
+            var sprP = Math.abs(v.speed) / PLANE_MAX_AIR;
+            SND.setLoop("pesawat-mesin", 0.25 + sprP * 0.45 + (v.airborne ? 0.12 : 0));
+            engP.playbackRate = 0.8 + sprP * 0.5;
+          }
+        }
         // pemain duduk di kendaraan
-        player.position.set(v.x, v.kind === "bike" ? 0.52 : 0.62, v.z);
+        player.position.set(v.x, (v.alt || 0) + (v.kind === "bike" ? 0.52 : 0.62), v.z);
         player.rotation.y = v.heading; playerState.faceAngle = v.heading;
         var P = player.userData.parts;
         if (v.kind === "bike"){
           if (P.legL) P.legL.rotation.x = -1.15; if (P.legR) P.legR.rotation.x = -1.15;
           if (P.armL) P.armL.rotation.x = -0.75; if (P.armR) P.armR.rotation.x = -0.75;
         }
-        // kamera kejar kendaraan
+        // kamera kejar kendaraan (pesawat: jarak lebih jauh + kamera ikut naik ke ketinggian terbang)
         var wantYaw = v.heading + Math.PI;
         var dyaw = ((wantYaw - camYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
         if (!dragging) camYaw += dyaw * Math.min(1, dt * 2.6);
-        camDist += (((v.kind === "bike") ? 10.5 : (v.kind === "truck" ? 16.5 : 13.5)) - camDist) * Math.min(1, dt * 2);
+        var wantDist = (v.kind === "bike") ? 10.5 : (v.kind === "truck" ? 16.5 : (v.kind === "plane" ? (v.airborne ? 24 : 17) : 13.5));
+        camDist += (wantDist - camDist) * Math.min(1, dt * 2);
         var cx2 = v.x + Math.sin(camYaw) * camDist, cz2 = v.z + Math.cos(camYaw) * camDist;
-        camera.position.lerp(camTargetV.set(cx2, 1.7 + camPitch * 4.6, cz2), 1 - Math.pow(0.0001, dt));
+        camera.position.lerp(camTargetV.set(cx2, (v.alt || 0) + 1.7 + camPitch * (v.kind === "plane" && v.airborne ? 7 : 4.6), cz2), 1 - Math.pow(0.0001, dt));
         if (G.shake > 0){ G.shake = Math.max(0, G.shake - dt * 1.4); camera.position.x += (Math.random() - .5) * G.shake * .5; camera.position.y += (Math.random() - .5) * G.shake * .5; }
-        camera.lookAt(v.x, 1.5, v.z);
+        camera.lookAt(v.x, (v.alt || 0) + 1.5, v.z);
         if (gojekOrder) updateGojekRide(dt, t);
         if (trukOrder) updateTrukRide(dt, t);
         if (ambOrder) updateAmbRide(dt, t);
+        if (pilotOrder) updatePilotRide(dt, t);
       } else {
         // jalan kaki
         var ix = 0, iz = 0;
@@ -4766,6 +5002,123 @@
       }
     }
 
+    /* ----- Pilot — PENERBANGAN PERINTIS (PP: Jember ↔ Surabaya / Bali / Banyuwangi) -----
+       Satu penerbangan = satu tujuan, semua penumpang ke tujuan yang sama (maks. 6 orang).
+       Penumpang bermunculan di terminal bandara tempat pesawat parkir; kalau sudah 6 orang,
+       pesawat penuh & siap berangkat. Setelah mendarat di tujuan + penumpang turun, ongkir
+       dibayar PER PENUMPANG, lalu penerbangan pulang tersedia (penumpang di bandara tujuan
+       mau ke Jember). Siklus: Jember → kota → Jember → kota (acak) → Jember, dst.
+       Mendarat di bandara yang salah = tidak dibayar (toast jelas). */
+    var pilotWaiting = [], pilotOrder = null, pilotSpawnT = 30, pilotFlightDest = null;
+    var PILOT_MAX_PAX = 6;
+    // titik antre penumpang di apron tiap bandara (deret di depan terminal/gubuk)
+    function pilotWaitSpots(a){
+      var spots = [];
+      for (var i = 0; i < PILOT_MAX_PAX; i++) spots.push({ x: a.x - 14 + i * 5.6, z: a.z - 15 });
+      return spots;
+    }
+    function pilotDestForBase(base){
+      if (base.id !== "JBR") return airportById("JBR"); // dari kota tujuan: pulang ke Jember
+      var ids = ["SBY", "DPS", "BWI"]; // dari Jember: acak Surabaya / Bali / Banyuwangi
+      return airportById(ids[Math.floor(Math.random() * ids.length)]);
+    }
+    function spawnPilotPax(){
+      // penumpang hanya bermunculan kalau pesawat sedang parkir di dekat bandara
+      var base = nearestAirport(planeVeh.x, planeVeh.z);
+      if (!base || planeVeh.airborne || (planeVeh.alt || 0) > 0) return;
+      // pesawat pindah bandara: antrean lama di bandara sebelumnya bubar
+      if (pilotWaiting.length > 0 && pilotWaiting[0].base.id !== base.id){ clearPilotWaiting(); pilotFlightDest = null; }
+      // penerbangan sedang berjalan ke bandara lain: jangan tambah penumpang di sini
+      if (pilotOrder && pilotOrder.from.id !== base.id) return;
+      var boarded = pilotOrder ? pilotOrder.pax.length : 0;
+      if (pilotWaiting.length + boarded >= PILOT_MAX_PAX) return;
+      var dest = pilotOrder ? pilotOrder.dest : (pilotFlightDest || (pilotFlightDest = pilotDestForBase(base)));
+      var fare = pilotFare(dest.km);
+      var spots = pilotWaitSpots(base);
+      var si = pilotWaiting.length + boarded; // isi antrean berurutan (0..5)
+      if (si >= PILOT_MAX_PAX) return;
+      var mesh = makePerson(randomCustomerCfg());
+      mesh.position.set(spots[si].x, 0, spots[si].z); mesh.rotation.y = Math.PI; scene.add(mesh);
+      var marker = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.75, 4), new THREE.MeshBasicMaterial({ color: 0x35a7ff }));
+      marker.rotation.x = Math.PI; marker.position.set(spots[si].x, 2.9, spots[si].z); scene.add(marker);
+      var w = { mesh: mesh, dest: dest, fare: fare, base: base, marker: marker, phase: Math.random() * 6 };
+      w.bubbleEntry = makeDayBubble(mesh, "PILOT • " + base.full, "Mau terbang ke " + dest.name + " — " + rp(fare), false);
+      pilotWaiting.push(w);
+      toast("Penumpang pesawat menunggu di " + base.full + " (penanda biru) — mau ke " + dest.name + " (" + rp(fare) + "/orang). Naik pesawat & jemput mereka!", "good", 4200);
+      if (!G.objective) setObjective("Jemput penumpang pesawat di " + base.full + " (" + pilotWaiting.length + "/" + PILOT_MAX_PAX + ")", base);
+    }
+    function removePilotWaiting(w){
+      scene.remove(w.mesh); if (w.marker) scene.remove(w.marker); removeDayBubble(w.bubbleEntry);
+      var i = pilotWaiting.indexOf(w); if (i >= 0) pilotWaiting.splice(i, 1);
+    }
+    function clearPilotWaiting(){ pilotWaiting.slice().forEach(removePilotWaiting); }
+    function acceptPilotPax(w){
+      if (!G.riding || G.riding.kind !== "plane"){
+        toast("Penumpang pesawat harus dijemput pakai PESAWAT — naik pesawat di bandara dulu!", "bad", 3000);
+        return;
+      }
+      removeDayBubble(w.bubbleEntry);
+      if (w.marker){ scene.remove(w.marker); w.marker = null; }
+      var i = pilotWaiting.indexOf(w); if (i >= 0) pilotWaiting.splice(i, 1);
+      // penumpang masuk kabin (tidak terlihat dari luar — dihitung di manifes penerbangan)
+      scene.remove(w.mesh);
+      if (!pilotOrder){
+        pilotOrder = { dest: w.dest, from: w.base, fare: w.fare, pax: [], flown: false, wrongWarned: false, hintT: 0,
+          startDist: dist2D(planeVeh.x, planeVeh.z, w.dest.x, w.dest.z) };
+      }
+      pilotOrder.pax.push(w);
+      var n = pilotOrder.pax.length;
+      sfx("pop");
+      if (n >= PILOT_MAX_PAX){
+        setObjective("PENUH! Terbang ke " + pilotOrder.dest.name + " (" + pilotOrder.dest.km + " km) — ikuti panah ▲", pilotOrder.dest);
+        toast("Penumpang PENUH (6/6)! Semua mau ke " + pilotOrder.dest.name + " — lepas landas sekarang!", "good", 3600);
+      } else {
+        setObjective("Penumpang naik (" + n + "/" + PILOT_MAX_PAX + ") — jemput lagi / terbang ke " + pilotOrder.dest.name, pilotOrder.dest);
+        toast("Penumpang naik! (" + n + "/" + PILOT_MAX_PAX + ") — tujuan " + pilotOrder.dest.name + ".", "good", 2400);
+      }
+    }
+    function updatePilotRide(dt, t){
+      var o = pilotOrder, v = G.riding;
+      if (!o || !v || v.kind !== "plane") return;
+      if (v.airborne){
+        o.flown = true; o.wrongWarned = false; // tiap pendaratan baru boleh diperingatkan sekali
+        o.hintT = Math.max(0, (o.hintT || 0) - dt);
+        // sudah di atas tujuan tapi masih tinggi — ingatkan untuk mendarat
+        var d0 = dist2D(v.x, v.z, o.dest.x, o.dest.z);
+        if (d0 < 120 && (v.alt || 0) > 6 && o.hintT <= 0){
+          o.hintT = 8;
+          toast("Kamu sudah di atas " + o.dest.name + " — turunkan pesawat (SHIFT) dan mendarat di landasan!", "good", 3200);
+        }
+        return;
+      }
+      if (!o.flown) return; // belum pernah terbang: masih di bandara asal, jangan cek bandara
+      var ap = nearestAirport(v.x, v.z);
+      if (!ap) return;
+      if (ap.id === o.dest.id) completePilotFlight();
+      else if (!o.wrongWarned){
+        o.wrongWarned = true;
+        toast("Ini " + ap.full + " — BUKAN tujuan penerbangan (" + o.dest.name + "). Penumpang tetap di pesawat, ongkir tidak dibayar di sini.", "bad", 3800);
+      }
+    }
+    function completePilotFlight(){
+      var o = pilotOrder; if (!o) return;
+      pilotOrder = null; pilotFlightDest = null; setObjective(null);
+      var n = o.pax.length;
+      var total = Math.round(n * o.fare / 500) * 500;
+      earnMoney(total); if (G.dayStats) G.dayStats.pilot += total;
+      sfx("cash");
+      // penumpang turun & berjalan pergi dari terminal tujuan
+      o.pax.forEach(function(w, i){
+        var a = o.dest;
+        w.mesh.position.set(a.x - 14 + i * 5.6, 0, a.z - 15);
+        w.mesh.rotation.y = Math.PI; scene.add(w.mesh);
+        dayNpcs.push({ mesh: w.mesh, cx: a.x, cz: a.z, r: 12, tx: a.x - 14 + i * 5.6 + 4, tz: a.z - 8, phase: Math.random() * 6, waitT: 1, speed: 1.3, area: "dest" });
+      });
+      toast("Mendarat di " + o.dest.full + "! " + n + " penumpang turun — total ongkir " + rp(total) + " (" + rp(o.fare) + "/orang). Penerbangan pulang: penumpang di sini mau ke " + (o.dest.id === "JBR" ? "Surabaya / Bali / Banyuwangi" : "Jember") + ".", "good", 4600);
+      // antrean pulang segera bermunculan di bandara ini
+      pilotSpawnT = 6;
+    }
+
     /* ----- Sales mobil ----- */
     function spawnSalesCust(){
       var ghost = Math.random() < 0.3;
@@ -4907,6 +5260,11 @@
       ambSpawnT -= dt;
       if (ambSpawnT <= 0){ ambSpawnT = 32 + Math.random() * 12; if (!ambOrder && ambWaiting.length < 1 && G.dayT > 20) spawnAmbPatient(); }
       ambWaiting.forEach(function(w){ animIdle(w.mesh, t + w.phase);
+        if (w.marker){ w.marker.position.y = 2.9 + Math.sin(t * 3 + w.phase) * 0.18; w.marker.rotation.y += dt * 2.4; } });
+      // Pilot: penumpang pesawat bermunculan di bandara tempat pesawat parkir
+      pilotSpawnT -= dt;
+      if (pilotSpawnT <= 0){ pilotSpawnT = 10 + Math.random() * 6; if (G.dayT > 20) spawnPilotPax(); }
+      pilotWaiting.forEach(function(w){ animIdle(w.mesh, t + w.phase);
         if (w.marker){ w.marker.position.y = 2.9 + Math.sin(t * 3 + w.phase) * 0.18; w.marker.rotation.y += dt * 2.4; } });
       // Sales
       if (!salesCust){
@@ -5153,6 +5511,11 @@
           if (dist2D(p.x, p.z, aw.mesh.position.x, aw.mesh.position.z) < 5.5)
             return { label: "Jemput pasien darurat → RSUD dr. Soebandi (" + rp(aw.fare) + ")", fn: (function(ww){ return function(){ acceptAmb(ww); }; })(aw) };
         }
+        for (var pi = 0; pi < pilotWaiting.length; pi++){
+          var pw = pilotWaiting[pi];
+          if (G.riding.kind === "plane" && dist2D(p.x, p.z, pw.mesh.position.x, pw.mesh.position.z) < 7.5)
+            return { label: "Naikkan penumpang → " + pw.dest.name + " (" + (pilotOrder ? pilotOrder.pax.length + 1 : 1) + "/" + PILOT_MAX_PAX + ")", fn: (function(ww){ return function(){ acceptPilotPax(ww); }; })(pw) };
+        }
         var rf = nearestRefuel(p.x, p.z);
         if (rf && G.riding.fuel < 97) return { label: "Isi bensin — " + rf.name, fn: (function(v){ return function(){ refuelVehicle(v); }; })(G.riding) };
         return { label: "Turun dari " + G.riding.name.toLowerCase(), fn: function(){ exitVehicle(); } };
@@ -5166,6 +5529,7 @@
       if (carVeh && dist2D(p.x, p.z, carVeh.x, carVeh.z) < 4.2) return { label: "Naik mobil", fn: function(){ enterVehicle(carVeh); } };
       if (dist2D(p.x, p.z, truckVeh.x, truckVeh.z) < 4.6) return { label: "Naik truk kurir", fn: function(){ enterVehicle(truckVeh); } };
       if (dist2D(p.x, p.z, ambVeh.x, ambVeh.z) < 4.6) return { label: "Naik ambulans", fn: function(){ enterVehicle(ambVeh); } };
+      if (dist2D(p.x, p.z, planeVeh.x, planeVeh.z) < 5.5) return { label: "Naik pesawat JEMBER AIR", fn: function(){ enterVehicle(planeVeh); } };
       if (dist2D(p.x, p.z, JACKET_POS.x, JACKET_POS.z) < 3.2){
         if (!G.hasJacket) return { label: "Ambil & pakai JAKET GOJEK", fn: takeJacket };
         if (G.wearingJacket) return { label: "Lepas JAKET GOJEK & helm (simpan di teras)", fn: function(){ removeJacket(false); } };
@@ -5241,6 +5605,13 @@
         if (dist2D(p.x, p.z, w5.mesh.position.x, w5.mesh.position.z) < 3.6)
           return { label: "Pasien darurat ke RSUD", fn: function(){
             toast("Naik ambulans dulu, lalu dekati pasien untuk menjemputnya.", "", 2400);
+          } };
+      }
+      for (var pj = 0; pj < pilotWaiting.length; pj++){
+        var w6 = pilotWaiting[pj];
+        if (dist2D(p.x, p.z, w6.mesh.position.x, w6.mesh.position.z) < 3.6)
+          return { label: "Penumpang pesawat ke " + w6.dest.name, fn: function(){
+            toast("Naik pesawat dulu, lalu dekati penumpang untuk menaikkan.", "", 2400);
           } };
       }
       return null;
