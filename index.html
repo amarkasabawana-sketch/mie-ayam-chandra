@@ -3238,21 +3238,37 @@
       });
     })();
 
-    /* ---------------- Garasi — markas truk & ambulans, di samping rumah ---------------- */
+    /* ---------------- Garasi OUTDOOR — kanopi terbuka, tanpa dinding/pintu ----------------
+       Chandra: truk masih tampak tembus dinding garasi. Solusi: garasi TANPA dinding sama
+       sekali — hanya alas, 4 tiang sudut, dan atap kanopi. Tidak ada lagi yang bisa ditembus.
+       Ukuran nyata dari kode (buildTruck/buildAmbulance): truk 7,6 x 2,62 x 3,3 (tertinggi);
+       ambulans 5,8 x 2,02 x 2,4. Tiang ditaruh jauh dari jalur kendaraan (bebas terdekat ~4 unit). */
     (function buildGarage(){
       var x = GARAGE_POS.x, z = GARAGE_POS.z;
-      var slab = new THREE.Mesh(new THREE.PlaneGeometry(38, 28), mat(0x8a8a86, 1));
-      slab.rotation.x = -Math.PI/2; slab.position.set(x, 0.03, z); slab.receiveShadow = true; scene.add(slab);
+      // alas beton menutupi seluruh area parkir + peti (pusat kanopi di lokal (0,12) = dunia (20,-14))
+      var slab = new THREE.Mesh(new THREE.PlaneGeometry(36, 24), mat(0x8a8a86, 1));
+      slab.rotation.x = -Math.PI/2; slab.position.set(x, 0.03, z + 12); slab.receiveShadow = true; scene.add(slab);
       var g = new THREE.Group();
-      g.add(box(16, 6.5, 11, mat(0x9aa0a8, 0.8), 0, 3.25, 0));                 // gudang utama
-      g.add(box(16.6, 0.5, 11.6, mat(0x2e5d8a, 0.7), 0, 6.7, 0));             // atap biru
-      g.add(box(5, 4.4, 0.3, mat(0x3a3f46, 0.6), -4, 2.2, 5.6));              // pintu roller
-      g.add(box(1.6, 2.2, 0.2, mat(0xd8d2c2, 0.8), 4.5, 1.1, 5.6));           // pintu kantor
-      // tulisan di dinding gudang
-      var wallTex = new THREE.MeshStandardMaterial({ map: signTexture([{ t: "GARASI", big: true }, { t: "TRUK & AMBULANS" }], "#e08a1f", "#1a1a1a", 768, 256), roughness: 0.8 });
-      var wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.2), wallTex);
-      wall.position.set(0, 4.9, 5.56); g.add(wall);
-      // tumpukan kardus paket di halaman
+      var postM = mat(0x3a3f46, 0.6);   // tiang baja abu gelap
+      // 4 tiang sudut kanopi (kanopi lokal x -13..13, z 6..18) — tiang TIDAK di jalur kendaraan:
+      // truk parkir di lokal (-7,11) membujur timur-barat, ambulans di lokal (8,12);
+      // jarak bebas tiang terdekat ke bodi truk ~3,96 unit, ke ambulans ~4,16 unit.
+      [[-13, 6], [13, 6], [-13, 18], [13, 18]].forEach(function(p){
+        g.add(box(0.5, 4.6, 0.5, postM, p[0], 2.3, p[1]));
+        g.add(box(0.9, 0.25, 0.9, mat(0xe0a51f, 0.8), p[0], 0.12, p[1])); // alas tiang kuning
+      });
+      // atap kanopi biru — bawah atap y 4,6; truk tertinggi 3,3 (bebas 1,3), ambulans 2,4 (bebas 2,2)
+      g.add(box(26, 0.35, 12, mat(0x2e5d8a, 0.7), 0, 4.775, 12));
+      // lis tepi atap sisi utara (fascia) — tempat papan nama berdiri
+      g.add(box(26, 0.5, 0.3, mat(0x24507a, 0.7), 0, 4.55, 18.1));
+      // papan nama GARASI dua sisi di atas tepi utara atap, terbaca dari arah rumah/jalan
+      var wallTex = signTexture([{ t: "GARASI", big: true }, { t: "TRUK & AMBULANS" }], "#e08a1f", "#1a1a1a", 1024, 256);
+      var wall = signPlane(10, 2.5, wallTex);
+      wall.position.set(0, 6.2, 18.2); g.add(wall);
+      // penyangga papan nama di belakang panel
+      g.add(box(0.25, 2.5, 0.25, postM, -4, 6.2, 17.95));
+      g.add(box(0.25, 2.5, 0.25, postM, 4, 6.2, 17.95));
+      // tumpukan kardus paket di halaman selatan garasi (posisi lama, tetap)
       var boxM1 = mat(0xc9a86a, 0.9), boxM2 = mat(0xb08d4f, 0.9);
       [[-7, -4], [-6, -4], [-6.5, -3], [7.5, 4], [6.5, 4.5]].forEach(function(p, i){
         g.add(box(1.3, 1.1, 1.3, i % 2 ? boxM2 : boxM1, p[0], 0.55, p[1]));
