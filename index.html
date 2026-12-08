@@ -3127,8 +3127,8 @@
     var bike = makeVehicle("bike", buildBike(0xd42a24), HOME_POS.x + 4, HOME_POS.z + 7, 2.6);
     var carVeh = null;
     // kendaraan kerja: truk & ambulans terparkir BERDAMPINGAN di garasi samping rumah — satu tempat, selalu bisa dipakai siang hari
-    var truckVeh = makeVehicle("truck", buildTruck(0x2e5d8a), GARAGE_POS.x - 7, GARAGE_POS.z + 11, -Math.PI / 2); // parkir menyamping (timur-barat) di halaman garasi — badan tidak menghadap dinding
-    var ambVeh = makeVehicle("amb", buildAmbulance(0xffffff), GARAGE_POS.x + 8, GARAGE_POS.z + 12, -0.2);
+    var truckVeh = makeVehicle("truck", buildTruck(0x2e5d8a), GARAGE_POS.x + 9, GARAGE_POS.z + 6, 0); // parkir MENGHADAP JALAN (selatan, heading 0) — 10 unit di timur rumah (14,-14), bukan menempel dinding
+    var ambVeh = makeVehicle("amb", buildAmbulance(0xffffff), GARAGE_POS.x + 3, GARAGE_POS.z + 6, 0); // parkir menghadap jalan juga, di samping truk
     function syncVehicleMesh(v){
       v.mesh.position.set(v.x, 0, v.z); v.mesh.rotation.y = v.heading;
       var spin = v.speed * 0.09;
@@ -3181,8 +3181,8 @@
       syncVehicleMesh(bike);
       if (carVeh){ carVeh.x = HOME_POS.x + 10; carVeh.z = HOME_POS.z + 13; carVeh.heading = 0.4; carVeh.speed = 0; syncVehicleMesh(carVeh); }
       // kendaraan kerja kembali ke GARASI samping rumah setiap pagi — truk & ambulans berdampingan
-      truckVeh.x = GARAGE_POS.x - 7; truckVeh.z = GARAGE_POS.z + 11; truckVeh.heading = -Math.PI / 2; truckVeh.speed = 0; syncVehicleMesh(truckVeh);
-      ambVeh.x = GARAGE_POS.x + 8; ambVeh.z = GARAGE_POS.z + 12; ambVeh.heading = -0.2; ambVeh.speed = 0; syncVehicleMesh(ambVeh);
+      truckVeh.x = GARAGE_POS.x + 9; truckVeh.z = GARAGE_POS.z + 6; truckVeh.heading = 0; truckVeh.speed = 0; syncVehicleMesh(truckVeh);
+      ambVeh.x = GARAGE_POS.x + 3; ambVeh.z = GARAGE_POS.z + 6; ambVeh.heading = 0; ambVeh.speed = 0; syncVehicleMesh(ambVeh);
     }
     var REFUEL_POINTS = [
       { x: 520, z: 70, name: "SPBU Jl. Gajah Mada Timur" }, { x: -520, z: 70, name: "SPBU Jl. Gajah Mada Barat" },
@@ -3239,43 +3239,48 @@
     })();
 
     /* ---------------- Garasi OUTDOOR — kanopi terbuka, tanpa dinding/pintu ----------------
-       Chandra: truk masih tampak tembus dinding garasi. Solusi: garasi TANPA dinding sama
-       sekali — hanya alas, 4 tiang sudut, dan atap kanopi. Tidak ada lagi yang bisa ditembus.
-       Ukuran nyata dari kode (buildTruck/buildAmbulance): truk 7,6 x 2,62 x 3,3 (tertinggi);
-       ambulans 5,8 x 2,02 x 2,4. Tiang ditaruh jauh dari jalur kendaraan (bebas terdekat ~4 unit). */
+       Chandra: "tetap disitu, dekat rumah saya, cuma atur lagi itu garasi dan rumah nya"
+       + "truk hadap jalan aja". Jadi GARAGE_POS tetap (20,-26), dekat rumah — yang diubah
+       hanya TATA LETAKNYA:
+       - Kanopi DIPUTAR 90°: sisi panjang (26) kini membujur utara-selatan, sisi pendek (12)
+         menghadap jalan di selatan. Dari arah gerobak, garasi tidak lagi segaris dengan rumah.
+       - Kanopi + alas digeser ke timur supaya TIDAK menutupi rumah peta di (14,-14)
+         (rumah itu yang tampak di belakang truk di foto Chandra — truk lama parkir di
+         (13,-15), tepat di dalam rumah itu!). Kini truk parkir 10 unit di timur rumah itu.
+       - Truk & ambulans parkir MENGHADAP JALAN (selatan, heading 0 — depan +z lokal
+         mengarah ke (sin 0, cos 0) = +z = selatan, ke jalan aspal z=9,5).
+       Ukuran nyata: truk 7,6 x 2,62 x 3,3; ambulans 5,8 x 2,02 x 2,4. */
     (function buildGarage(){
       var x = GARAGE_POS.x, z = GARAGE_POS.z;
-      // alas beton menutupi seluruh area parkir + peti (pusat kanopi di lokal (0,12) = dunia (20,-14))
-      var slab = new THREE.Mesh(new THREE.PlaneGeometry(36, 24), mat(0x8a8a86, 1));
-      slab.rotation.x = -Math.PI/2; slab.position.set(x, 0.03, z + 12); slab.receiveShadow = true; scene.add(slab);
+      // alas beton 20x24 — tepi barat (x=20) 1,5 unit di timur dinding rumah (14,-14) (x maks 18,5)
+      var slab = new THREE.Mesh(new THREE.PlaneGeometry(20, 24), mat(0x8a8a86, 1));
+      slab.rotation.x = -Math.PI/2; slab.position.set(x + 10, 0.03, z + 12); slab.receiveShadow = true; scene.add(slab);
       var g = new THREE.Group();
       var postM = mat(0x3a3f46, 0.6);   // tiang baja abu gelap
-      // 4 tiang sudut kanopi (kanopi lokal x -13..13, z 6..18) — tiang TIDAK di jalur kendaraan:
-      // truk parkir di lokal (-7,11) membujur timur-barat, ambulans di lokal (8,12);
-      // jarak bebas tiang terdekat ke bodi truk ~3,96 unit, ke ambulans ~4,16 unit.
-      [[-13, 6], [13, 6], [-13, 18], [13, 18]].forEach(function(p){
+      // 4 tiang sudut kanopi yang DIPUTAR (kanopi lokal x 0..12, z -1..25 — dunia x 20..32, z -27..-1)
+      [[0, -1], [12, -1], [0, 25], [12, 25]].forEach(function(p){
         g.add(box(0.5, 4.6, 0.5, postM, p[0], 2.3, p[1]));
         g.add(box(0.9, 0.25, 0.9, mat(0xe0a51f, 0.8), p[0], 0.12, p[1])); // alas tiang kuning
       });
-      // atap kanopi biru — bawah atap y 4,6; truk tertinggi 3,3 (bebas 1,3), ambulans 2,4 (bebas 2,2)
-      g.add(box(26, 0.35, 12, mat(0x2e5d8a, 0.7), 0, 4.775, 12));
-      // lis tepi atap sisi utara (fascia) — tempat papan nama berdiri
-      g.add(box(26, 0.5, 0.3, mat(0x24507a, 0.7), 0, 4.55, 18.1));
-      // papan nama GARASI dua sisi di atas tepi utara atap, terbaca dari arah rumah/jalan
+      // atap kanopi biru, diputar 90°: 12 lebar (x) x 26 panjang (z) — bawah atap y 4,6; truk 3,3 (bebas 1,3), ambulans 2,4 (bebas 2,2)
+      g.add(box(12, 0.35, 26, mat(0x2e5d8a, 0.7), 6, 4.775, 12));
+      // lis tepi atap ujung selatan (fascia) — tempat papan nama berdiri, menghadap jalan
+      g.add(box(12, 0.5, 0.3, mat(0x24507a, 0.7), 6, 4.55, 25.1));
+      // papan nama GARASI dua sisi di ujung selatan atap, terbaca dari arah jalan/gerobak
       var wallTex = signTexture([{ t: "GARASI", big: true }, { t: "TRUK & AMBULANS" }], "#e08a1f", "#1a1a1a", 1024, 256);
       var wall = signPlane(10, 2.5, wallTex);
-      wall.position.set(0, 6.2, 18.2); g.add(wall);
+      wall.position.set(6, 6.2, 25.2); g.add(wall);
       // penyangga papan nama di belakang panel
-      g.add(box(0.25, 2.5, 0.25, postM, -4, 6.2, 17.95));
-      g.add(box(0.25, 2.5, 0.25, postM, 4, 6.2, 17.95));
-      // tumpukan kardus paket di halaman selatan garasi (posisi lama, tetap)
+      g.add(box(0.25, 2.5, 0.25, postM, 2, 6.2, 25));
+      g.add(box(0.25, 2.5, 0.25, postM, 10, 6.2, 25));
+      // tumpukan kardus paket di sudut barat-laut kanopi (jauh dari jalur kendaraan)
       var boxM1 = mat(0xc9a86a, 0.9), boxM2 = mat(0xb08d4f, 0.9);
-      [[-7, -4], [-6, -4], [-6.5, -3], [7.5, 4], [6.5, 4.5]].forEach(function(p, i){
+      [[2, 0], [3, 0], [2.5, 1]].forEach(function(p, i){
         g.add(box(1.3, 1.1, 1.3, i % 2 ? boxM2 : boxM1, p[0], 0.55, p[1]));
       });
-      g.add(box(1.3, 1.1, 1.3, boxM1, -6.5, 1.65, -3.5));
+      g.add(box(1.3, 1.1, 1.3, boxM1, 2.5, 1.65, 0.5));
       g.position.set(x, 0, z); scene.add(g);
-      nameSign(x - 4, z - 20, 0.15, "GARASI", "Truk Kurir & Ambulans • Samping Rumah");
+      nameSign(x + 13, z + 22, 0.15, "GARASI", "Truk Kurir & Ambulans • Samping Rumah");
     })();
 
     /* ---------------- RSUD dr. Soebandi — tujuan ambulans ---------------- */
@@ -4576,9 +4581,9 @@
       var crate = new THREE.Group();
       crate.add(box(1.3, 1.1, 1.3, mat(0xc9a86a, 0.9), 0, 0.55, 0));
       crate.add(box(1.34, 0.12, 1.34, mat(0x8a6d3b, 0.9), 0, 0.62, 0));
-      crate.position.set(GARAGE_POS.x, 0, GARAGE_POS.z + 15); scene.add(crate);
+      crate.position.set(GARAGE_POS.x + 6, 0, GARAGE_POS.z + 13); scene.add(crate);
       var marker = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.75, 4), new THREE.MeshBasicMaterial({ color: 0xffa51f }));
-      marker.rotation.x = Math.PI; marker.position.set(GARAGE_POS.x, 2.9, GARAGE_POS.z + 15); scene.add(marker);
+      marker.rotation.x = Math.PI; marker.position.set(GARAGE_POS.x + 6, 2.9, GARAGE_POS.z + 13); scene.add(marker);
       var w = { crate: crate, dest: dest, fare: fare, marker: marker, phase: Math.random() * 6 };
       w.bubbleEntry = makeDayBubble(crate, "KURIR TRUK • Garasi Rumah", "Antar paket ke " + dest.name + " — " + rp(fare), false);
       trukWaiting.push(w);
