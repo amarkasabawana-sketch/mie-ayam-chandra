@@ -339,7 +339,7 @@
         <h1>Mie Ayam Chandra <span class="red">(Horor)</span></h1>
         <p>Kamu penjual mie ayam gerobak di Alun-Alun Jember. Layani pelanggan yang antre, capai target uang sebelum jam 03:00, dan jaga kewarasanmu sampai pagi.</p>
         <p><b style="color:#ffd94d">Cara main malam:</b> pilih menu (<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>), masak di gerobak (<kbd>E</kbd>), lalu sajikan ke pelanggan paling depan (<kbd>E</kbd>). Saji cepat = tip Rp2.000.</p>
-        <p><b style="color:#8fd0ff">Siklus siang–malam:</b> jam 03:00 malam berakhir, lalu pagi kamu <b>naik motor ke Pasar Tanjung</b> untuk belanja (hati-hati lapak dukun pembakar kemenyan…), pulang memasak, lalu siang bekerja: <b>ojek online antar kota</b> (ambil jaket Gojek di rumah dulu!), <b>kurir truk antar paket</b> (truk besar di Depot Kurir dekat Terminal!), <b>ambulans</b> (jemput pasien darurat ke RSUD dr. Soebandi — pekerjaan PALING HOROR, pasiennya bisa saja bukan manusia…), <b>sales mobil di dealer</b>, dan <b>jual-beli barang bekas di Pasar Loak</b>. Peta Jember sekarang LUAS — ada <b>Stasiun Jember</b> (naik kereta), <b>Terminal Tawang Alun</b> (naik bus), SPBU, dan gerbang kota ke Banyuwangi, Bondowoso, Lumajang, Probolinggo, Situbondo sampai Pantai Papuma. Rumahmu sekarang <b>tepat di sebelah gerobak</b> — pagi tinggal ambil motor (pasar tetap jauh, wajib naik motor!). Transisi siang↔malam berjalan <b>OTOMATIS</b> mengikuti jam. Di pinggir jalan ada <b>lapak kaki lima</b> (bisa beli kopi, gorengan &amp; <b>bensin eceran</b>) dan <b>warung kopi</b> untuk ngopi, istirahat, mendengar <b>radio dangdut</b> &amp; gosip warga. Tekan <kbd>P</kbd> untuk peta.</p>
+        <p><b style="color:#8fd0ff">Siklus siang–malam:</b> jam 03:00 malam berakhir, lalu pagi kamu <b>naik motor ke Pasar Tanjung</b> untuk belanja (hati-hati lapak dukun pembakar kemenyan…), pulang memasak, lalu siang bekerja: <b>ojek online antar kota</b> (ambil jaket Gojek di rumah dulu!), <b>kurir truk antar paket</b> (truk besar di Garasi samping rumah!), <b>ambulans</b> (ambulans juga di Garasi samping rumah — jemput pasien darurat, antar ke RSUD dr. Soebandi — pekerjaan PALING HOROR, pasiennya bisa saja bukan manusia…), <b>sales mobil di dealer</b>, dan <b>jual-beli barang bekas di Pasar Loak</b>. Peta Jember sekarang LUAS — ada <b>Stasiun Jember</b> (naik kereta), <b>Terminal Tawang Alun</b> (naik bus), SPBU, dan gerbang kota ke Banyuwangi, Bondowoso, Lumajang, Probolinggo, Situbondo sampai Pantai Papuma. Rumahmu sekarang <b>tepat di sebelah gerobak</b> — pagi tinggal ambil motor (pasar tetap jauh, wajib naik motor!). Transisi siang↔malam berjalan <b>OTOMATIS</b> mengikuti jam. Di pinggir jalan ada <b>lapak kaki lima</b> (bisa beli kopi, gorengan &amp; <b>bensin eceran</b>) dan <b>warung kopi</b> untuk ngopi, istirahat, mendengar <b>radio dangdut</b> &amp; gosip warga. Tekan <kbd>P</kbd> untuk peta.</p>
         <div class="warnbox">
           <p><b>Tidak semua pelanggan itu manusia.</b> Pocong (melompat), Kuntilanak (melayang, kepala miring), Genderuwo (raksasa berbulu, mata merah — kehadirannya membuat lampu berkedip), Sundel Bolong (punggungnya bolong), <b>Siren Head</b> (raksasa 3x manusia dengan dua sirene sebagai kepala — suaranya meraung dari jauh), dan <b>Tengkorak Hidup</b> (tengkorak melayang bermata merah, tulangnya berderak) ikut antre dan pesan menu aneh berwarna merah. <b>JANGAN sajikan ke mereka</b> — usir dengan sorot senter (<kbd>F</kbd>) sampai kabur. Setiap hantu punya <b>suara kedatangan yang berbeda</b> — dengarkan baik-baik. Dan hati-hati <b>Tuyul</b>: bocah botak pucat yang tidak ikut antre, tapi menyelinap ke gerobak dan <b>mencuri uangmu</b> — usir dengan mendekatinya atau menyorotnya.</p>
         </div>
@@ -2516,7 +2516,7 @@
     var TERMINAL_POS = { x: 350, z: 168 };
     var DEALER_POS = { x: 372, z: -268 };
     var LOAK_POS = { x: 186, z: 330 };
-    var DEPOT_POS = { x: 408, z: 236 };   // depot kurir — gudang paket, timur Jl. Trunojoyo dekat Terminal
+    var GARAGE_POS = { x: 20, z: -26 };   // GARASI — markas truk & ambulans, SATU tempat di samping rumah (jalan kaki sebentar dari gerobak)
     var RSUD_POS = { x: 96, z: -196 };    // RSUD dr. Soebandi — selatan Jl. Samanhudi, timur Jl. PB Sudirman
     var CAR_PRICE = 1250000;
     function moneyAvail(){ return G.totalMoney + G.tonight; }
@@ -2654,7 +2654,7 @@
       { name: "Stasiun Jember", x: STATION_POS.x, z: STATION_POS.z, c: "#8fd0ff" },
       { name: "Terminal Tawang Alun", x: TERMINAL_POS.x, z: TERMINAL_POS.z, c: "#8fd0ff" },
       { name: "Dealer Mobil Sumber Rejeki", x: DEALER_POS.x, z: DEALER_POS.z, c: "#e08fd0" },
-      { name: "Depot Kurir (Gudang Paket)", x: DEPOT_POS.x, z: DEPOT_POS.z, c: "#ffb84d" },
+      { name: "Garasi — Truk & Ambulans", x: GARAGE_POS.x, z: GARAGE_POS.z, c: "#ffb84d" },
       { name: "RSUD dr. Soebandi", x: RSUD_POS.x, z: RSUD_POS.z, c: "#ff5a4d" },
       { name: "Pasar Loak (Barang Bekas)", x: LOAK_POS.x, z: LOAK_POS.z, c: "#c9a86a" },
       { name: "Universitas Jember (UNEJ)", x: -352, z: -512, c: "#bfe0ff" },
@@ -3094,9 +3094,9 @@
     }
     var bike = makeVehicle("bike", buildBike(0xd42a24), HOME_POS.x + 4, HOME_POS.z + 7, 2.6);
     var carVeh = null;
-    // kendaraan kerja: truk kurir terparkir di depot, ambulans di RSUD — selalu bisa dipakai siang hari
-    var truckVeh = makeVehicle("truck", buildTruck(0x2e5d8a), DEPOT_POS.x + 8, DEPOT_POS.z + 6, 2.2);
-    var ambVeh = makeVehicle("amb", buildAmbulance(0xffffff), RSUD_POS.x - 18, RSUD_POS.z + 12, 0.6);
+    // kendaraan kerja: truk & ambulans terparkir BERDAMPINGAN di garasi samping rumah — satu tempat, selalu bisa dipakai siang hari
+    var truckVeh = makeVehicle("truck", buildTruck(0x2e5d8a), GARAGE_POS.x - 6, GARAGE_POS.z + 12, 0.2);
+    var ambVeh = makeVehicle("amb", buildAmbulance(0xffffff), GARAGE_POS.x + 8, GARAGE_POS.z + 12, -0.2);
     function syncVehicleMesh(v){
       v.mesh.position.set(v.x, 0, v.z); v.mesh.rotation.y = v.heading;
       var spin = v.speed * 0.09;
@@ -3113,7 +3113,8 @@
         SND.play("truk-klakson", .8); // klakson sekali saat truk dinyalakan
         SND.loop("truk-mesin", 0.25); SND.setLoop("truk-mesin", 0.25); // mesin diesel selama berkendara
       } else if (v.kind === "amb"){
-        if (ambOrder){ SND.loop("ambulan-sirene", 0.3); SND.setLoop("ambulan-sirene", 0.3); } // sirene hanya saat bertugas membawa pasien
+        // sirene SELALU menyala saat ambulans dipakai (darurat) — bukan cuma saat pasien sudah naik
+        SND.loop("ambulan-sirene", 0.3); SND.setLoop("ambulan-sirene", 0.3);
       }
       toast("Kamu naik " + v.name.toLowerCase() + ". W = gas, S = rem/mundur, A/D = belok, E = turun." + (v.kind === "truck" || v.kind === "amb" ? " Q = klakson." : ""), "good", 2600);
     }
@@ -3147,9 +3148,9 @@
       bike.x = HOME_POS.x + 4; bike.z = HOME_POS.z + 7; bike.heading = 2.6; bike.speed = 0;
       syncVehicleMesh(bike);
       if (carVeh){ carVeh.x = HOME_POS.x + 10; carVeh.z = HOME_POS.z + 13; carVeh.heading = 0.4; carVeh.speed = 0; syncVehicleMesh(carVeh); }
-      // kendaraan kerja kembali ke markasnya masing-masing setiap pagi — truk di depot, ambulans di RSUD
-      truckVeh.x = DEPOT_POS.x + 8; truckVeh.z = DEPOT_POS.z + 6; truckVeh.heading = 2.2; truckVeh.speed = 0; syncVehicleMesh(truckVeh);
-      ambVeh.x = RSUD_POS.x - 18; ambVeh.z = RSUD_POS.z + 12; ambVeh.heading = 0.6; ambVeh.speed = 0; syncVehicleMesh(ambVeh);
+      // kendaraan kerja kembali ke GARASI samping rumah setiap pagi — truk & ambulans berdampingan
+      truckVeh.x = GARAGE_POS.x - 6; truckVeh.z = GARAGE_POS.z + 12; truckVeh.heading = 0.2; truckVeh.speed = 0; syncVehicleMesh(truckVeh);
+      ambVeh.x = GARAGE_POS.x + 8; ambVeh.z = GARAGE_POS.z + 12; ambVeh.heading = -0.2; ambVeh.speed = 0; syncVehicleMesh(ambVeh);
     }
     var REFUEL_POINTS = [
       { x: 520, z: 70, name: "SPBU Jl. Gajah Mada Timur" }, { x: -520, z: 70, name: "SPBU Jl. Gajah Mada Barat" },
@@ -3205,10 +3206,10 @@
       });
     })();
 
-    /* ---------------- Depot Kurir (gudang paket) — markas truk ---------------- */
-    (function buildDepot(){
-      var x = DEPOT_POS.x, z = DEPOT_POS.z;
-      var slab = new THREE.Mesh(new THREE.PlaneGeometry(46, 34), mat(0x8a8a86, 1));
+    /* ---------------- Garasi — markas truk & ambulans, di samping rumah ---------------- */
+    (function buildGarage(){
+      var x = GARAGE_POS.x, z = GARAGE_POS.z;
+      var slab = new THREE.Mesh(new THREE.PlaneGeometry(38, 28), mat(0x8a8a86, 1));
       slab.rotation.x = -Math.PI/2; slab.position.set(x, 0.03, z); slab.receiveShadow = true; scene.add(slab);
       var g = new THREE.Group();
       g.add(box(16, 6.5, 11, mat(0x9aa0a8, 0.8), 0, 3.25, 0));                 // gudang utama
@@ -3216,7 +3217,7 @@
       g.add(box(5, 4.4, 0.3, mat(0x3a3f46, 0.6), -4, 2.2, 5.6));              // pintu roller
       g.add(box(1.6, 2.2, 0.2, mat(0xd8d2c2, 0.8), 4.5, 1.1, 5.6));           // pintu kantor
       // tulisan di dinding gudang
-      var wallTex = new THREE.MeshStandardMaterial({ map: signTexture([{ t: "DEPOT KURIR", big: true }, { t: "GUDANG PAKET JEMBER" }], "#e08a1f", "#1a1a1a", 768, 256), roughness: 0.8 });
+      var wallTex = new THREE.MeshStandardMaterial({ map: signTexture([{ t: "GARASI", big: true }, { t: "TRUK & AMBULANS" }], "#e08a1f", "#1a1a1a", 768, 256), roughness: 0.8 });
       var wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.2), wallTex);
       wall.position.set(0, 4.9, 5.56); g.add(wall);
       // tumpukan kardus paket di halaman
@@ -3226,7 +3227,7 @@
       });
       g.add(box(1.3, 1.1, 1.3, boxM1, -6.5, 1.65, -3.5));
       g.position.set(x, 0, z); scene.add(g);
-      nameSign(x - 4, z - 20, 0.15, "DEPOT KURIR", "Gudang Paket • Antar Kota • Truk Besar");
+      nameSign(x - 4, z - 20, 0.15, "GARASI", "Truk Kurir & Ambulans • Samping Rumah");
     })();
 
     /* ---------------- RSUD dr. Soebandi — tujuan ambulans ---------------- */
@@ -4523,18 +4524,18 @@
     function spawnTrukOrder(){
       var dest = Math.random() < 0.3 ? CITIES[Math.floor(Math.random() * CITIES.length)] : KECAMATAN[Math.floor(Math.random() * KECAMATAN.length)];
       var fare = Math.round((dest.km * 4200 + 6000) / 500) * 500; // ongkir truk lebih besar dari Gojek (muatan besar, jarak jauh)
-      // paket menunggu di depot: peti kardus + penanda oranye
+      // paket menunggu di garasi: peti kardus + penanda oranye
       var crate = new THREE.Group();
       crate.add(box(1.3, 1.1, 1.3, mat(0xc9a86a, 0.9), 0, 0.55, 0));
       crate.add(box(1.34, 0.12, 1.34, mat(0x8a6d3b, 0.9), 0, 0.62, 0));
-      crate.position.set(DEPOT_POS.x - 6, 0, DEPOT_POS.z + 10); scene.add(crate);
+      crate.position.set(GARAGE_POS.x, 0, GARAGE_POS.z + 15); scene.add(crate);
       var marker = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.75, 4), new THREE.MeshBasicMaterial({ color: 0xffa51f }));
-      marker.rotation.x = Math.PI; marker.position.set(DEPOT_POS.x - 6, 2.9, DEPOT_POS.z + 10); scene.add(marker);
+      marker.rotation.x = Math.PI; marker.position.set(GARAGE_POS.x, 2.9, GARAGE_POS.z + 15); scene.add(marker);
       var w = { crate: crate, dest: dest, fare: fare, marker: marker, phase: Math.random() * 6 };
-      w.bubbleEntry = makeDayBubble(crate, "KURIR TRUK • Depot Kurir", "Antar paket ke " + dest.name + " — " + rp(fare), false);
+      w.bubbleEntry = makeDayBubble(crate, "KURIR TRUK • Garasi Rumah", "Antar paket ke " + dest.name + " — " + rp(fare), false);
       trukWaiting.push(w);
-      toast("Order kurir masuk! Paket SUDAH menunggu di Depot Kurir (penanda oranye) — antar ke " + dest.name + " (" + rp(fare) + "). Naik TRUK dulu!", "good", 4200);
-      if (!G.objective) setObjective("Ambil paket di Depot Kurir", DEPOT_POS);
+      toast("Order kurir masuk! Paket SUDAH menunggu di Garasi samping rumah (penanda oranye) — antar ke " + dest.name + " (" + rp(fare) + "). Naik TRUK dulu!", "good", 4200);
+      if (!G.objective) setObjective("Ambil paket di Garasi samping rumah", GARAGE_POS);
     }
     function removeTrukWaiting(w){
       scene.remove(w.crate); if (w.marker) scene.remove(w.marker); removeDayBubble(w.bubbleEntry);
@@ -4542,7 +4543,7 @@
     }
     function acceptTruk(w){
       if (!G.riding || G.riding.kind !== "truck"){
-        toast("Paket ini harus diantar pakai TRUK BESAR — naik truk di Depot Kurir dulu!", "bad", 3000);
+        toast("Paket ini harus diantar pakai TRUK BESAR — naik truk di Garasi samping rumah dulu!", "bad", 3000);
         return;
       }
       removeDayBubble(w.bubbleEntry);
@@ -4592,7 +4593,7 @@
       var w = { mesh: mesh, ghost: ghost, fare: fare, km: km, pickup: pk.name, pk: pk, marker: marker, phase: Math.random() * 6 };
       w.bubbleEntry = makeDayBubble(mesh, "AMBULANS • " + pk.name, "Pasien darurat → RSUD dr. Soebandi — " + rp(fare), ghost);
       ambWaiting.push(w);
-      toast("Panggilan darurat! Pasien menunggu di " + pk.name + " (penanda merah) — jemput pakai AMBULANS, antar ke RSUD dr. Soebandi (" + rp(fare) + ").", "good", 4200);
+      toast("Panggilan darurat! Pasien menunggu di " + pk.name + " (penanda merah) — jemput pakai AMBULANS (di Garasi samping rumah), antar ke RSUD dr. Soebandi (" + rp(fare) + ").", "good", 4200);
       if (!G.objective) setObjective("Jemput pasien darurat di " + pk.name, pk);
     }
     function removeAmbWaiting(w){
@@ -4601,7 +4602,7 @@
     }
     function acceptAmb(w){
       if (!G.riding || G.riding.kind !== "amb"){
-        toast("Pasien ini harus diantar pakai AMBULANS — naik ambulans di RSUD dr. Soebandi dulu!", "bad", 3000);
+        toast("Pasien ini harus diantar pakai AMBULANS — naik ambulans di Garasi samping rumah dulu!", "bad", 3000);
         return;
       }
       removeDayBubble(w.bubbleEntry);
@@ -4674,7 +4675,8 @@
     function completeAmb(){
       var o = ambOrder; if (!o) return;
       ambOrder = null; setObjective(null);
-      SND.stopLoop("ambulan-sirene");
+      // sirene tetap menyala kalau pemain masih mengemudikan ambulans (berhenti saat turun / pindah fase)
+      if (!G.riding || G.riding.kind !== "amb") SND.stopLoop("ambulan-sirene");
       if (o.mirrorGhost){ scene.remove(o.mirrorGhost); o.mirrorGhost = null; }
       if (o.mesh.parent) o.mesh.parent.remove(o.mesh);
       if (o.ghost){
@@ -4843,7 +4845,7 @@
       gojekWaiting.forEach(function(w){ animIdle(w.mesh, t + w.phase);
         if (w.marker){ w.marker.position.y = 2.9 + Math.sin(t * 3 + w.phase) * 0.18; w.marker.rotation.y += dt * 2.4; } });
       if (gojekOrder && !G.riding){ gojekOrder.mesh.position.y = 0; animIdle(gojekOrder.mesh, t); }
-      // Kurir truk: order paket di depot
+      // Kurir truk: order paket di garasi
       trukSpawnT -= dt;
       if (trukSpawnT <= 0){ trukSpawnT = 30 + Math.random() * 12; if (!trukOrder && trukWaiting.length < 1 && G.dayT > 20) spawnTrukOrder(); }
       trukWaiting.forEach(function(w){
