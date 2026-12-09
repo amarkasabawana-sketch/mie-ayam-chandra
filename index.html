@@ -293,6 +293,7 @@
             <button id="btnMap" style="border:1px solid #2b3654;background:#1a2138;color:#9fb4d8;border-radius:5px;font-weight:700;padding:4px 9px">Peta</button>
             <button id="btnSettings2" style="border:1px solid #2b3654;background:#1a2138;color:#9fb4d8;border-radius:5px;font-weight:700;padding:4px 9px">Pengaturan</button>
           </div>
+          <button id="btnSndDead" style="display:none;width:100%;margin-top:4px;border:1px solid #7a2b2b;background:#3a1a1a;color:#ffd9d9;border-radius:5px;font-weight:800;font-size:11px;padding:5px 9px;min-height:2rem">SUARA MATI — KETUK UNTUK MENYALAKAN</button>
           <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
             <span style="font-size:10px;letter-spacing:.12em;color:#9fb4d8">TERANG</span>
             <input class="brightSlider" type="range" min="70" max="160" value="115" style="flex:1;min-height:2rem" />
@@ -1443,23 +1444,29 @@
         // anti-tumpuk: suara yang sama TIDAK diputar ulang selagi masih berbunyi —
         // satu kejadian = satu suara, tidak pernah menumpuk di atas dirinya sendiri
         var cur = this.active[name];
-        if (cur && !cur.ended && !cur.paused) return;
+        if (cur && ((!cur.ended && !cur.paused) || cur._playPending)) return;
+        var a = null, self = this;
         try {
-          var a = new Audio(this.path(name));
+          a = new Audio(this.path(name));
           a.volume = Math.max(0, Math.min(1, (vol == null ? 0.7 : vol) * this.vol));
           if (rate) a.playbackRate = rate;
           this.active[name] = a;
-          var self = this;
-          var done = function(){ if (self.active[name] === a) delete self.active[name]; };
+          var done = function(){ if (a) a._playPending = false; if (self.active[name] === a) delete self.active[name]; };
           a.addEventListener("ended", done);
           a.addEventListener("error", done);
-          var p = a.play(); if (p && p.catch) p.catch(done);
-        } catch(e){}
+          a._playPending = true;
+          var p = a.play();
+          if (p && p.then){ p.then(function(){ if (a) a._playPending = false; }, done); }
+          else a._playPending = false;
+        } catch(e){ if (a && this.active[name] === a) delete this.active[name]; }
       },
       loop: function(name, vol){
         if (this.loops[name]) return this.loops[name];
         var a = new Audio(this.path(name)); a.loop = true; a.volume = 0;
         a.dataset.target = vol || 0;
+        // kalau file gagal dimuat (jaringan putus sesaat dsb.), tandai supaya
+        // watchdog di tick() memuat ulang — tanpa ini loop mati selamanya
+        a.addEventListener("error", function(){ a._needsReload = true; a._nextRetry = 0; a._playPending = false; });
         this.loops[name] = a;
         if (this.unlocked){ var p = a.play(); if (p && p.catch) p.catch(function(){}); }
         return a;
@@ -1492,22 +1499,60 @@
         for (var k in this.loops){ var p = this.loops[k].play(); if (p && p.catch) p.catch(function(){}); }
       },
       tick: function(){
-        for (var k in this.loops){ var a = this.loops[k];
-          var target = this.muted ? 0 : parseFloat(a.dataset.target || 0) * this.vol;
-          // turun CEPAT (suara berhenti nyaris seketika saat target 0), naik perlahan
-          var f = target < a.volume ? 0.45 : 0.06;
-          a.volume += (target - a.volume) * f;
-          if (target === 0 && a.volume < 0.004){
-            // sudah senyap & memang diminta berhenti: pause total, jangan berputar diam-diam
-            a.volume = 0;
-            if (!a.paused){ try { a.pause(); a.currentTime = 0; } catch(e){} }
-          } else if (target > 0 && a.paused && this.unlocked && !this.muted){
-            // loop yang tadi dihentikan total (mis. suara hantu) hidup lagi hanya bila targetnya naik lagi
-            var p = a.play(); if (p && p.catch) p.catch(function(){});
-          }
+        for (var k in this.loops){
+          try {
+            var a = this.loops[k];
+            var target = this.muted ? 0 : parseFloat(a.dataset.target || 0) * this.vol;
+            if (!isFinite(target)) target = 0;
+            // turun CEPAT (suara berhenti nyaris seketika saat target 0), naik perlahan
+            var f = target < a.volume ? 0.45 : 0.06;
+            a.volume += (target - a.volume) * f;
+            if (target === 0 && a.volume < 0.004){
+              // sudah senyap & memang diminta berhenti: pause total, jangan berputar diam-diam
+              a.volume = 0;
+              if (!a.paused){ try { a.pause(); a.currentTime = 0; } catch(e){} }
+              a._playPending = false;
+            } else if (target > 0 && a.paused && this.unlocked && !this.muted){
+              // WATCHDOG: loop yang seharusnya berbunyi tapi diam — coba hidupkan lagi.
+              // Kalau elemennya error (gagal muat), muat ulang filenya dulu; play()
+              // yang gagal berulang tanpa load() tidak akan pernah berhasil.
+              var now = Date.now();
+              if (a._nextRetry && now < a._nextRetry) continue;
+              if (a.error || a._needsReload){
+                a._needsReload = false;
+                a._reloads = (a._reloads || 0) + 1;
+                try { a.load(); } catch(e){}
+                // jeda antar percobaan membesar supaya tidak membanjiri jaringan kalau file memang hilang
+                a._nextRetry = now + Math.min(10000, 400 * a._reloads);
+                continue;
+              }
+              if (a._playPending) continue; // play() sebelumnya masih menunggu — jangan menumpuk panggilan
+              (function(el){
+                el._playPending = true;
+                var p = null;
+                try { p = el.play(); } catch(e){ el._playPending = false; el._nextRetry = Date.now() + 600; return; }
+                if (p && p.then){
+                  p.then(function(){ el._playPending = false; el._reloads = 0; }, function(){ el._playPending = false; el._nextRetry = Date.now() + 600; });
+                } else el._playPending = false;
+              })(a);
+            }
+          } catch(e){ /* satu elemen rusak tidak boleh membunuh tick (dan update()) */ }
         }
+      },
+      // dihidupkan lagi saat tab kembali terlihat / ada interaksi: resume konteks
+      // hujan + beri kesempatan watchdog untuk langsung mencoba lagi
+      revive: function(){
+        try { if (typeof rainAC !== "undefined" && rainAC && rainAC.state === "suspended") rainAC.resume(); } catch(e){}
+        try { if (typeof rainAC !== "undefined" && rainAC && rainGain && typeof G !== "undefined" && G.rain) rainGain.gain.setTargetAtTime(this.muted ? 0 : 0.05 + 0.13 * this.vol, rainAC.currentTime, 0.3); } catch(e){}
+        if (!this.unlocked || this.muted) return;
+        for (var k in this.loops){ this.loops[k]._nextRetry = 0; this.loops[k]._reloads = 0; }
       }
     };
+    // Kalau tab sempat disembunyikan / browser menahan audio, hidupkan lagi
+    // begitu tab terlihat atau ada interaksi — jangan hanya mengandalkan unlock() sekali di awal.
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) SND.revive(); });
+    document.addEventListener("pointerdown", function(){ SND.revive(); }, true);
+    document.addEventListener("keydown", function(){ SND.revive(); }, true);
     // ganti sfx sintesis lama dengan file asli
     sfx = function(name){
       if (name === "cash") { SND.play("coin", .8); SND.play("success", .45); }
@@ -1907,8 +1952,7 @@
       document.getElementById("pauseMeta").textContent = pauseSummary();
       document.getElementById("pauseSaveInfo").style.display = "none";
       // samakan pengatur di menu ⋮ dengan keadaan sekarang (kecerahan, volume, bisu)
-      document.getElementById("volSlider2").value = Math.round(SND.vol * 100);
-      document.getElementById("btnMute2").textContent = SND.muted ? "NYALAKAN" : "MATIKAN";
+      syncSoundUI();
       document.getElementById("brightVal2").textContent = Math.round(G.bright * 100) + "%";
       pauseScr.classList.add("on");
       saveGame(); // membuka menu berhenti = progres langsung tersimpan otomatis
@@ -1986,11 +2030,10 @@
     document.getElementById("volSlider2").addEventListener("input", function(){
       SND.vol = this.value / 100;
       var v1 = document.getElementById("volSlider"); if (v1) v1.value = this.value;
-      saveSettings();
+      saveSettings(); syncSoundUI();
     });
     document.getElementById("btnMute2").addEventListener("click", function(){
       SND.unlock(); toggleMute();
-      this.textContent = SND.muted ? "NYALAKAN" : "MATIKAN";
     });
     document.getElementById("brightSliderPause").addEventListener("input", function(){
       document.getElementById("brightVal2").textContent = this.value + "%";
@@ -2015,14 +2058,32 @@
       if (G.state === "paused") resumeGame();
       else openPause();
     });
+    // SATU tempat untuk menyelaraskan SEMUA pengatur suara (dua slider + dua tombol
+    // bisu + penanda "SUARA MATI") dengan keadaan SND sebenarnya — supaya tidak ada
+    // lagi tombol yang bilang suara menyala padahal suaranya mati.
+    function syncSoundUI(){
+      var v1 = document.getElementById("volSlider"); if (v1) v1.value = Math.round(SND.vol * 100);
+      var v2 = document.getElementById("volSlider2"); if (v2) v2.value = Math.round(SND.vol * 100);
+      var b1 = document.getElementById("btnMute"); if (b1) b1.textContent = SND.muted ? "NYALAKAN" : "MATIKAN";
+      var b2 = document.getElementById("btnMute2"); if (b2) b2.textContent = SND.muted ? "NYALAKAN" : "MATIKAN";
+      var dead = document.getElementById("btnSndDead"); if (dead) dead.style.display = (SND.muted || SND.vol <= 0) ? "" : "none";
+    }
     function toggleMute(){
       SND.muted = !SND.muted;
-      document.getElementById("btnMute").textContent = SND.muted ? "NYALAKAN" : "MATIKAN";
+      syncSoundUI();
       if (rainAC && rainGain) rainGain.gain.setTargetAtTime(SND.muted ? 0 : 0.05 + 0.13 * SND.vol, rainAC.currentTime, 0.3);
       saveSettings();
     }
     document.getElementById("btnMute").addEventListener("click", function(){ SND.unlock(); toggleMute(); });
-    document.getElementById("volSlider").addEventListener("input", function(){ SND.vol = this.value / 100; saveSettings(); });
+    document.getElementById("volSlider").addEventListener("input", function(){ SND.vol = this.value / 100; saveSettings(); syncSoundUI(); });
+    // tombol pemulih saat suara mati (bisu / volume 0): kembalikan ke volume normal
+    document.getElementById("btnSndDead").addEventListener("click", function(){
+      SND.unlock();
+      SND.muted = false;
+      if (!(SND.vol > 0)) SND.vol = 0.8;
+      saveSettings(); syncSoundUI(); SND.revive();
+      sfx("click");
+    });
     document.getElementById("btnStart").addEventListener("click", function(){
       SND.unlock(); sfx("click");
       wipeSave();
@@ -4581,9 +4642,11 @@
         var st = JSON.parse(localStorage.getItem(SET_KEY) || "null");
         if (st){
           if (st.bright) G.bright = Math.max(0.7, Math.min(1.6, st.bright));
-          if (st.vol != null){ SND.vol = st.vol / 100; var vs = document.getElementById("volSlider"); if (vs) vs.value = st.vol; }
-          if (st.muted){ SND.muted = true; document.getElementById("btnMute").textContent = "NYALAKAN"; }
+          // volume tersimpan yang rusak (bukan angka / di luar 0-100) jangan sampai membisukan game
+          if (st.vol != null && isFinite(st.vol)) SND.vol = Math.max(0, Math.min(1, st.vol / 100));
+          if (st.muted) SND.muted = true;
         }
+        syncSoundUI(); // samakan slider + tombol bisu + penanda SUARA MATI dengan keadaan sebenarnya
       } catch(e){}
       document.querySelectorAll(".brightSlider").forEach(function(sl){
         sl.value = Math.round(G.bright * 100);
